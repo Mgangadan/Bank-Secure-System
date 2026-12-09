@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Access denied | BANKGUARD{% endblock %}
+{% block content %}
+<section class="message-card">
+  <p class="eyebrow">SECURE REQUEST</p>
+  <h1>Access denied.</h1>
+  <p>You do not have permission to view this page.</p>
+  <a class="button button-primary" href="{{ url_for('index') }}">Return home</a>
+</section>
+{% endblock %}

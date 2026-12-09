@@ -1,0 +1,26 @@
+.fraud-alert-filters { grid-template-columns: repeat(4, minmax(140px, 1fr)); }
+.fraud-alert-filters .transaction-filter-actions { grid-column: span 4; }
+.fraud-alert-table { min-width: 1220px; }
+.fraud-reason { max-width: 280px; white-space: normal; line-height: 1.5; }
+.risk-score { color: #344a5f; font-weight: 800; white-space: nowrap; }
+.risk-label, .investigation-label { display: inline-flex; padding: 5px 8px; border-radius: 20px; font-size: 9px; font-weight: 800; white-space: nowrap; }
+.risk-high { background: #fae9ea; color: #a63b43; }
+.risk-medium { background: #fff1dd; color: #9c6b25; }
+.risk-low { background: #eaf5ef; color: #398166; }
+.investigation-open { background: #fae9ea; color: #a63b43; }
+.investigation-investigating { background: #fff1dd; color: #9c6b25; }
+.investigation-resolved { background: #eaf5ef; color: #398166; }
+.admin-fraud-table { min-width: 1500px; }
+.decision-form { display: grid; min-width: 220px; gap: 7px; }
+.decision-form select, .decision-form input, .adjustment-form input, .adjustment-form select { min-height: 34px; padding: 7px; border: 1px solid #d8e0e7; border-radius: 5px; background: #fff; color: #19334d; font: inherit; font-size: 10px; }
+.decision-form .button, .adjustment-form .button { min-height: 34px; padding: 0 10px; font-size: 10px; }
+.admin-failure-panel, .admin-adjustment-panel { margin-top: 20px; padding: 20px; border: 1px solid #e6ebef; border-radius: 9px; background: #fff; }
+.admin-failure-panel h2, .admin-adjustment-panel h2 { margin: 0; color: #19334d; font-size: 16px; }
+.admin-failure-panel > p, .admin-adjustment-panel > p { color: #748394; font-size: 11px; }
+.admin-failure-panel article { padding: 12px 0; border-top: 1px solid #edf0f3; }
+.admin-failure-panel article strong, .admin-failure-panel article span { display: block; color: #506678; font-size: 11px; }
+.admin-failure-panel article p { margin: 5px 0 0; color: #7a8793; font-size: 10px; overflow-wrap: anywhere; }
+.adjustment-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.adjustment-form label { display: grid; gap: 6px; color: #31485b; font-size: 10px; font-weight: 700; }
+.adjustment-form .button { justify-self: start; align-self: end; }
+@media (max-width: 720px) { .fraud-alert-filters { grid-template-columns: 1fr 1fr; }.fraud-alert-filters .transaction-filter-actions { grid-column: 1 / -1; } }

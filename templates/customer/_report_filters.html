@@ -1,0 +1,23 @@
+<form class="report-filter-form" method="get" action="">
+  <label>Reporting period
+    <select name="period" id="report-period">
+      {% for value, label in [
+        ("today", "Today"),
+        ("last7", "Last 7 days"),
+        ("last30", "Last 30 days"),
+        ("last3months", "Last 3 months"),
+        ("thisyear", "This year"),
+        ("custom", "Custom date range")
+      ] %}
+      <option value="{{ value }}" {{ "selected" if data.period == value else "" }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>From
+    <input type="date" name="start_date" value="{{ data.start_date.isoformat() }}" max="{{ data.today.isoformat() }}">
+  </label>
+  <label>To
+    <input type="date" name="end_date" value="{{ data.end_date.isoformat() }}" max="{{ data.today.isoformat() }}">
+  </label>
+  <button class="button button-primary" type="submit">Apply period</button>
+</form>

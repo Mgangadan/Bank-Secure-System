@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Fraud Alert Details | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fraud-alerts.css') }}">
+{% endblock %}
+{% block content %}
+<section class="transaction-form-page">
+  <a class="transaction-back" href="{{ url_for('alerts.fraud_alerts') }}">← Back to fraud alerts</a>
+  <article class="transaction-detail-card">
+    <p class="eyebrow">SIMULATED TRANSACTION SCREENING</p>
+    <div class="transaction-detail-heading">
+      <h1>{{ alert.transaction_ref }}</h1>
+      <span class="risk-label risk-{{ alert.risk_level }}">{{ alert.risk_level|title }} risk</span>
+    </div>
+    <div class="transaction-simulation-notice">
+      <strong>Suspicious activity detected – investigation required.</strong>
+      This is a BANKGUARD screening result, not a finding of fraud or real-bank verification.
+    </div>
+    <dl class="transaction-detail-list">
+      <div><dt>Transaction type</dt><dd>{{ alert.transaction_type|replace("_", " ")|title if alert.transaction_type else "Account activity" }}</dd></div>
+      <div><dt>Amount</dt><dd>{{ alert.currency }} {{ "{:,.2f}".format(alert.amount) }}</dd></div>
+      <div><dt>Bank account</dt><dd>{{ alert.bank_name or "—" }} · •••• {{ alert.account_last4 or "----" }}</dd></div>
+      <div><dt>Detection category</dt><dd>{{ alert.detection_category|replace("_", " ")|title }}</dd></div>
+      <div><dt>Risk score</dt><dd>{{ alert.risk_score }}/100</dd></div>
+      <div><dt>Detected</dt><dd>{{ alert.created_at.strftime("%d %B %Y, %H:%M:%S") }}</dd></div>
+      <div><dt>Investigation status</dt><dd><span class="investigation-label investigation-{{ alert.investigation_status }}">{{ alert.investigation_status|replace("_", " ")|title }}</span></dd></div>
+      <div><dt>Acknowledged</dt><dd>{{ alert.acknowledged_at.strftime("%d %B %Y, %H:%M:%S") if alert.acknowledged_at else "Not yet acknowledged" }}</dd></div>
+      <div class="transaction-detail-wide"><dt>Reason for detection</dt><dd>{{ alert.reason }}</dd></div>
+      {% if alert.report_status %}
+      <div><dt>Your report status</dt><dd>{{ alert.report_status|title }}</dd></div>
+      <div><dt>Report submitted</dt><dd>{{ alert.report_created_at.strftime("%d %B %Y, %H:%M:%S") if alert.report_created_at else "—" }}</dd></div>
+      <div class="transaction-detail-wide"><dt>Your explanation</dt><dd>{{ alert.report_explanation }}</dd></div>
+      {% endif %}
+    </dl>
+    <div class="alert-action-row">
+      {% if not alert.acknowledged_at %}
+      <form method="post" action="{{ url_for('alerts.acknowledge_alert', alert_id=alert.alert_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button button-secondary" type="submit">Acknowledge alert</button>
+      </form>
+      {% endif %}
+      {% if alert.transaction_id and not alert.report_status %}
+      <a class="button button-primary" href="{{ url_for('alerts.report_alert', alert_id=alert.alert_id) }}">Report Unrecognized Transaction</a>
+      {% endif %}
+    </div>
+  </article>
+</section>
+{% endblock %}

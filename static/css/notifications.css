@@ -1,0 +1,24 @@
+.notification-page { max-width: 1000px; }
+.notification-page .transaction-page-heading { align-items: center; }
+.notification-list { display: grid; gap: 12px; }
+.notification-card { display: flex; gap: 13px; padding: 18px; border: 1px solid #e6ebef; border-radius: 9px; background: #fff; }
+.notification-card.is-unread { border-left: 3px solid #78a8ca; background: #f8fbfd; }
+.notification-card .notification-dot { margin-top: 6px; }
+.notification-card-copy { min-width: 0; flex: 1; }
+.notification-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.notification-card-heading h2 { margin: 0; color: #19334d; font-size: 15px; }
+.notification-card-heading > span { color: #788796; font-size: 11px; }
+.notification-card-copy > p { margin: 8px 0; color: #54697c; font-size: 13px; line-height: 1.55; }
+.notification-card-copy time { color: #84919d; font-size: 11px; }
+.notification-card-actions { display: flex; align-items: center; gap: 16px; margin-top: 12px; }
+.notification-card-actions a, .notification-card-actions button { padding: 0; border: 0; background: transparent; color: #315f84; font: inherit; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.notification-empty { display: grid; gap: 8px; padding: 28px; }
+.alert-action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.report-confirmation { display: flex; align-items: flex-start; gap: 9px; color: #31485b; font-size: 12px; }
+.report-confirmation input { margin-top: 2px; }
+@media (max-width: 560px) {
+  .notification-page .transaction-page-heading { align-items: flex-start; }
+  .notification-card { padding: 14px; }
+  .notification-card-heading { flex-direction: column; gap: 5px; }
+  .alert-action-row { flex-direction: column; align-items: stretch; }
+}

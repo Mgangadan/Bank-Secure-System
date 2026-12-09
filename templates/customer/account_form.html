@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% set is_edit = account is not none %}
+{% block title %}{{ "Edit" if is_edit else "Add" }} Simulated Account | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
+{% endblock %}
+{% block content %}
+<section class="account-form-page">
+  <a class="account-back-link" href="{{ url_for('accounts.accounts') }}">← Back to My Bank Accounts</a>
+  <div class="account-form-card">
+    <div class="account-form-heading">
+      <p class="eyebrow">{{ "UPDATE ACCOUNT RECORD" if is_edit else "ADD AN ACCOUNT RECORD" }}</p>
+      <h1>{{ "Edit account" if is_edit else "Add a simulated bank account" }}</h1>
+      <p>Save a simulated account record for your BANKGUARD profile. This will not connect to your bank.</p>
+    </div>
+    <div class="prototype-notice" role="note">
+      <span aria-hidden="true">ⓘ</span>
+      <p><strong>For this prototype only.</strong> Use simulated account information and balances. Never enter a bank PIN, password or OTP.</p>
+    </div>
+    <form method="post" action="{{ url_for('accounts.edit_account', account_id=account.account_id) if is_edit else url_for('accounts.add_account') }}" class="account-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="account-form-grid">
+        <div class="account-field">
+          <label for="bank_name">Bank name <span aria-hidden="true">*</span></label>
+          {% set selected_bank = request.form.get("bank_name", account.bank_name if is_edit else "") %}
+          <select class="form-select" id="bank_name" name="bank_name" required>
+            <option value="">Select a bank</option>
+            {% for bank_name in bank_names %}
+              <option value="{{ bank_name }}" {{ "selected" if selected_bank == bank_name else "" }}>{{ bank_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="account-field">
+          <label for="account_type">Account type <span aria-hidden="true">*</span></label>
+          {% set selected_type = request.form.get("account_type", account.account_type if is_edit else "") %}
+          <select class="form-select" id="account_type" name="account_type" required>
+            <option value="">Select account type</option>
+            {% for account_type in account_types %}
+              <option value="{{ account_type }}" {{ "selected" if selected_type == account_type else "" }}>{{ account_type }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="account-field">
+          <label for="account_number">Simulated account number {% if not is_edit %}<span aria-hidden="true">*</span>{% else %}<span class="optional-label">Optional</span>{% endif %}</label>
+          <input class="form-control" id="account_number" name="account_number" type="text" inputmode="numeric" autocomplete="off" minlength="6" maxlength="20" pattern="[0-9]{6,20}" value="{{ request.form.get('account_number', '') }}" placeholder="{{ 'Leave blank to keep •••• ' ~ account.account_last4 if is_edit else '6–20 digits' }}" aria-describedby="account-number-hint" {% if not is_edit %}required{% endif %}>
+          <small id="account-number-hint">{% if is_edit %}The current number stays masked. Enter a new number only if you want to replace it.{% else %}Only the last four digits will appear in account lists.{% endif %}</small>
+        </div>
+        <div class="account-field">
+          <label for="account_holder_name">Account holder name <span aria-hidden="true">*</span></label>
+          <input class="form-control" id="account_holder_name" name="account_holder_name" type="text" minlength="2" maxlength="120" autocomplete="name" value="{{ request.form.get('account_holder_name', account.account_holder_name if is_edit else '') }}" placeholder="Name on the simulated account" required>
+        </div>
+        <div class="account-field">
+          <label for="balance">Opening balance (KSh) <span aria-hidden="true">*</span></label>
+          <input class="form-control" id="balance" name="balance" type="number" min="0" max="9999999999999999.99" step="0.01" value="{{ request.form.get('balance', '{:.2f}'.format(account.balance) if is_edit else '') }}" placeholder="0.00" required>
+        </div>
+        <div class="account-field account-field-wide">
+          <label for="account_description">Account description <span class="optional-label">Optional</span></label>
+          <textarea class="form-control" id="account_description" name="account_description" rows="3" maxlength="500" placeholder="Add a note to help you identify this simulated account">{{ request.form.get('account_description', account.account_description if is_edit else '') }}</textarea>
+        </div>
+      </div>
+      <div class="account-form-actions">
+        <a class="button button-secondary" href="{{ url_for('accounts.accounts') }}">Cancel</a>
+        <button class="button button-primary" type="submit">{{ "Save changes" if is_edit else "Save simulated account" }}</button>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

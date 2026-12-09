@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Customer details | BANKGUARD{% endblock %}
+{% block styles %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">{% endblock %}
+{% block content %}
+<section class="admin-page">
+  <a class="admin-back-link" href="{{ url_for('admin.admin_customers') }}">← Customer list</a>
+  <header class="admin-page-heading"><div><p class="eyebrow">CUSTOMER PROFILE · ID {{ data.customer.user_id }}</p><h1>{{ data.customer.full_name }}</h1><p>@{{ data.customer.username }} · Registered {{ data.customer.created_at.strftime("%d %b %Y") }}</p></div><span class="admin-access-status admin-access-status--{{ data.customer.account_status }}">{{ data.customer.account_status|title }}</span></header>
+  <div class="admin-prototype-notice"><strong>Privacy:</strong> No password hashes, full account numbers, PINs, or OTPs are available in this view. Access controls apply to BANKGUARD sign-in only.</div>
+  <div class="admin-detail-grid">
+    <section class="admin-panel"><div class="admin-panel-heading"><div><p class="eyebrow">CUSTOMER DETAILS</p><h2>Contact information</h2></div></div><dl class="admin-detail-list"><div><dt>Email</dt><dd>{{ data.customer.email }}</dd></div><div><dt>Phone</dt><dd>{{ data.customer.phone }}</dd></div><div><dt>Account access</dt><dd>{{ data.customer.account_status|title }}</dd></div></dl></section>
+    <section class="admin-panel"><div class="admin-panel-heading"><div><p class="eyebrow">ACCESS CONTROL</p><h2>Update sign-in access</h2></div></div>
+      <form method="post" action="{{ url_for('admin.update_customer_status', customer_id=data.customer.user_id) }}" class="admin-status-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Customer status<select name="account_status"><option value="active" {{ "selected" if data.customer.account_status == "active" else "" }}>Active</option><option value="suspended" {{ "selected" if data.customer.account_status == "suspended" else "" }}>Suspended</option></select></label>
+        <button class="button button-primary" type="submit">Save access status</button>
+      </form>
+    </section>
+  </div>
+  <section class="admin-panel admin-subsection"><div class="admin-panel-heading"><div><p class="eyebrow">MASKED BANKGUARD RECORDS</p><h2>Bank accounts</h2></div></div>
+    <div class="admin-data-table-wrap"><table class="admin-data-table"><thead><tr><th>Bank</th><th>Account</th><th>Type</th><th>Balance</th><th>Monitoring</th></tr></thead><tbody>
+      {% for account in data.accounts %}<tr><td>{{ account.bank_name }}</td><td>•••• {{ account.account_last4 }}</td><td>{{ account.account_type }}</td><td>{{ account.currency }} {{ "{:,.2f}".format(account.balance) }}</td><td>{{ account.monitoring_status|title }}</td></tr>
+      {% else %}<tr><td colspan="5" class="admin-empty-cell">No bank accounts recorded.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="admin-panel admin-subsection"><div class="admin-panel-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Transaction history</h2></div></div>
+    <div class="admin-data-table-wrap"><table class="admin-data-table"><thead><tr><th>Date</th><th>Reference</th><th>Type</th><th>Account</th><th>Amount / fee</th><th>Status</th></tr></thead><tbody>
+      {% for transaction in data.transactions %}<tr><td>{{ transaction.transaction_date.strftime("%d %b %Y, %H:%M") }}</td><td>{{ transaction.transaction_reference }}</td><td>{{ transaction.transaction_type|replace("_", " ")|title }}</td><td>{{ transaction.bank_name or "—" }} · •••• {{ transaction.account_last4 or "----" }}</td><td>{{ "{:,.2f}".format(transaction.amount) }} / fee {{ "{:,.2f}".format(transaction.transaction_fee) }}<small>{{ transaction.fee_description or "No fee explanation recorded" }}</small></td><td>{{ transaction.transaction_status|title }}</td></tr>
+      {% else %}<tr><td colspan="6" class="admin-empty-cell">No transactions recorded.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <div class="admin-detail-grid admin-subsection">
+    <section class="admin-panel"><div class="admin-panel-heading"><div><p class="eyebrow">FRAUD MONITORING</p><h2>Recent alerts</h2></div></div>
+      <div class="admin-compact-list">{% for alert in data.alerts %}<a class="admin-compact-row" href="{{ url_for('admin.admin_fraud_case', alert_id=alert.alert_id) }}"><span class="risk-label risk-{{ alert.risk_level }}">{{ alert.risk_level|title }}</span><span><strong>{{ alert.transaction_ref }} · {{ alert.detection_category|replace("_", " ")|title }}</strong><small>{{ alert.investigation_status|replace("_", " ")|title }} · {{ alert.created_at.strftime("%d %b %Y") }}</small></span></a>{% else %}<p class="admin-empty">No fraud alerts.</p>{% endfor %}</div>
+    </section>
+    <section class="admin-panel"><div class="admin-panel-heading"><div><p class="eyebrow">PROTECTIVE ACTIONS</p><h2>Customer requests</h2></div></div>
+      <div class="admin-compact-list">{% for action in data.protective_actions %}<div class="admin-compact-row"><span class="admin-transaction-type">{{ action.status }}</span><span><strong>{{ action.action_type|replace("_", " ")|title }} · {{ action.bank_name }} •••• {{ action.account_last4 }}</strong><small>{{ action.reason }} · {{ action.created_at.strftime("%d %b %Y") }}</small></span></div>{% else %}<p class="admin-empty">No protective requests.</p>{% endfor %}</div>
+    </section>
+  </div>
+  <section class="admin-panel admin-subsection"><div class="admin-panel-heading"><div><p class="eyebrow">AUDIT HISTORY</p><h2>Customer activity events</h2></div></div>
+    <div class="admin-compact-list">{% for event in data.activity %}<div class="admin-compact-row"><span class="admin-event-icon">•</span><span><strong>{{ event.action|replace("_", " ")|title }} · {{ event.entity_type }} #{{ event.entity_id or "—" }}</strong><small>{{ event.details }} · {{ event.created_at.strftime("%d %b %Y, %H:%M") }}</small></span></div>{% else %}<p class="admin-empty">No customer audit entries.</p>{% endfor %}</div>
+  </section>
+</section>
+{% endblock %}

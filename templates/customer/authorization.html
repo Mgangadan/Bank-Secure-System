@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Transaction Authorization | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+{% endblock %}
+{% block content %}
+<section class="transaction-page">
+  <div class="transaction-page-heading">
+    <div><p class="eyebrow">SIMULATED AUTHORIZATION RECORDS</p><h1>Transaction Authorization</h1><p>Review the authorization evidence stored alongside your BANKGUARD transactions.</p></div>
+  </div>
+  <div class="transaction-simulation-notice"><strong>No live bank verification.</strong> Authorization records shown here are simulated evidence stored in BANKGUARD. A missing record is pending investigation—not proof of fraud.</div>
+  <form class="transaction-filters authorization-filters" method="get" action="{{ url_for('authorization.authorization_history') }}">
+    <label>Verification status<select name="status">
+      <option value="">All transactions</option>
+      <option value="authorized" {{ "selected" if filter_status == "authorized" else "" }}>Authorized</option>
+      <option value="pending" {{ "selected" if filter_status == "pending" else "" }}>Pending verification</option>
+      <option value="missing" {{ "selected" if filter_status == "missing" else "" }}>Without authorization record</option>
+      <option value="unauthorized" {{ "selected" if filter_status == "unauthorized" else "" }}>Unauthorized record found</option>
+      <option value="failed" {{ "selected" if filter_status == "failed" else "" }}>Failed verification</option>
+    </select></label>
+    <div class="transaction-filter-actions"><button class="button button-primary" type="submit">Apply filter</button><a class="button button-secondary" href="{{ url_for('authorization.authorization_history') }}">Clear</a></div>
+  </form>
+  <div class="transaction-table-wrap">
+    <table class="transaction-table authorization-table">
+      <thead><tr><th>Transaction reference</th><th>Transaction type</th><th>Amount</th><th>Bank account</th><th>Transaction date</th><th>Authorization method</th><th>Authorization status</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for record in records %}
+        <tr>
+          <td><a class="transaction-reference" href="{{ url_for('authorization.authorization_detail', transaction_id=record.transaction_id) }}">{{ record.transaction_reference }}</a></td>
+          <td>{{ record.transaction_type|replace("_", " ")|title }}</td>
+          <td>KSh {{ "{:,.2f}".format(record.amount) }}</td>
+          <td>{{ record.bank_name or "—" }}<small>•••• {{ record.account_last4 or "----" }}</small></td>
+          <td>{{ record.transaction_date.strftime("%d %b %Y, %H:%M") }}</td>
+          <td>{{ (record.authorization_method or "No record")|replace("_", " ")|title }}</td>
+          <td><span class="authorization-status authorization-{{ record.verification_status|lower|replace(' ', '-') }}">{{ record.verification_status }}</span></td>
+          <td><a class="authorization-report-link" href="{{ url_for('authorization.report_unrecognized_transaction', transaction_id=record.transaction_id) }}">Report unrecognized</a></td>
+        </tr>
+      {% else %}
+        <tr><td class="transaction-empty" colspan="8"><strong>No matching transactions</strong><span>Try a different authorization filter.</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

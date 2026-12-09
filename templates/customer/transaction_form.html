@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Record Simulated Transaction | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+{% endblock %}
+{% block content %}
+<section class="transaction-form-page">
+  <a class="transaction-back" href="{{ url_for('transactions.transactions') }}">← Back to transaction history</a>
+  <div class="transaction-form-card">
+    <p class="eyebrow">SIMULATED TRANSACTION</p>
+    <h1>Record a transaction</h1>
+    <p class="transaction-form-intro">This updates BANKGUARD's simulated account records only. No live bank transaction will be made.</p>
+    <div class="transaction-simulation-notice"><strong>Never enter a bank PIN, password or OTP.</strong> Use simulated activity only.</div>
+    {% if not accounts %}
+      <div class="transaction-no-accounts">Add a simulated bank account before recording transactions. <a href="{{ url_for('accounts.add_account') }}">Add account</a></div>
+    {% else %}
+    <form method="post" action="{{ url_for('transactions.add_transaction') }}" class="transaction-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+      <label>Transaction type
+        {% set selected_type = form.get("transaction_type", "deposit") %}
+        <select name="transaction_type" id="transaction-type" required>
+          {% for value in ["deposit", "withdrawal", "transfer", "bank_fee"] %}<option value="{{ value }}" {{ "selected" if selected_type == value else "" }}>{{ value|replace("_", " ")|title }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Source account
+        <select name="account_id" required>
+          <option value="">Select an account</option>
+          {% for account in accounts %}<option value="{{ account.account_id }}" {{ "selected" if form.get("account_id") == account.account_id|string else "" }}>{{ account.bank_name }} · •••• {{ account.account_last4 }} · KSh {{ "{:,.2f}".format(account.balance) }}</option>{% endfor %}
+        </select>
+      </label>
+      <label id="destination-field">Destination account
+        <select name="destination_account_id">
+          <option value="">Select a different account</option>
+          {% for account in accounts %}<option value="{{ account.account_id }}" {{ "selected" if form.get("destination_account_id") == account.account_id|string else "" }}>{{ account.bank_name }} · •••• {{ account.account_last4 }}</option>{% endfor %}
+        </select>
+        <small>Transfers are limited to your other simulated accounts.</small>
+      </label>
+      <label>Amount (KSh)
+        <input name="amount" type="number" min="0.01" max="9999999999999999.99" step="0.01" value="{{ form.get('amount', '') }}" required>
+      </label>
+      <label id="fee-amount-field">Disclosed transaction fee (KSh) <span class="optional-field">Optional</span>
+        <input name="fee" type="number" min="0.01" max="9999999999999999.99" step="0.01" value="{{ form.get('fee', '') }}" placeholder="Leave blank if there is no fee">
+        <small>A non-zero fee is also recorded as a separate bank fee entry.</small>
+      </label>
+      <label class="transaction-form-wide" id="description-field">Description / fee explanation
+        <textarea name="description" rows="3" maxlength="500" required>{{ form.get("description", "") }}</textarea>
+      </label>
+      <label class="transaction-form-wide" id="fee-description-field">Fee explanation
+        <input name="fee_description" type="text" maxlength="255" value="{{ form.get('fee_description', '') }}" placeholder="Explain the fee and when it applies">
+      </label>
+      <div class="transaction-form-actions"><a class="button button-secondary" href="{{ url_for('transactions.transactions') }}">Cancel</a><button class="button button-primary" type="submit">Record simulated transaction</button></div>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block page_scripts %}
+<script>
+  const typeSelect = document.getElementById("transaction-type");
+  if (typeSelect) {
+    const destination = document.getElementById("destination-field");
+    const fee = document.querySelector('[name="fee"]');
+    const feeDescription = document.getElementById("fee-description-field");
+    const description = document.getElementById("description-field");
+    const updateFields = () => {
+      destination.hidden = typeSelect.value !== "transfer";
+      feeDescription.hidden = typeSelect.value === "bank_fee";
+      document.querySelector('[name="fee_description"]').required = fee.value.trim() !== "" && typeSelect.value !== "bank_fee";
+      document.getElementById("fee-amount-field").hidden = typeSelect.value === "bank_fee";
+      document.querySelector('[name="description"]').placeholder = typeSelect.value === "bank_fee" ? "Explain this bank fee" : "What was this transaction for?";
+      if (typeSelect.value === "bank_fee") {
+        fee.value = "";
+      }
+    };
+    typeSelect.addEventListener("change", updateFields);
+    fee.addEventListener("input", updateFields);
+    updateFields();
+  }
+</script>
+{% endblock %}

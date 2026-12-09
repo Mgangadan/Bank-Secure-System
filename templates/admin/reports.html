@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Administrator reports | BANKGUARD{% endblock %}
+{% block styles %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">{% endblock %}
+{% block content %}
+<section class="admin-page">
+  <header class="admin-page-heading"><div><p class="eyebrow">SYSTEM ANALYTICS</p><h1>Administrator reports</h1><p>Customer, transaction, fraud and protective action records.</p></div><a class="button button-secondary" href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a></header>
+  <div class="admin-prototype-notice"><strong>Internal BANKGUARD records only.</strong> Account numbers are masked. Reports do not represent bank statements or confirmed real-world fraud.</div>
+  <div class="admin-report-toolbar">
+    <form class="admin-report-filter" method="get" action="{{ url_for('admin.admin_reports') }}">
+      <label>Report type<select name="report">{% for value in report_types|sort %}<option value="{{ value }}" {{ "selected" if data.report_type == value else "" }}>{{ report_titles[value] }}</option>{% endfor %}</select></label>
+      <label>From<input type="date" name="start_date" value="{{ data.start_date.isoformat() }}" max="{{ data.today.isoformat() }}"></label>
+      <label>To<input type="date" name="end_date" value="{{ data.end_date.isoformat() }}" max="{{ data.today.isoformat() }}"></label>
+      <button class="button button-primary" type="submit">Generate report</button>
+    </form>
+    <div class="admin-report-export">
+      <a class="button button-secondary" href="{{ url_for('admin.export_admin_report_csv', report=data.report_type, start_date=data.start_date.isoformat(), end_date=data.end_date.isoformat()) }}">Download CSV</a>
+      <a class="button button-primary" href="{{ url_for('admin.export_admin_report_pdf', report=data.report_type, start_date=data.start_date.isoformat(), end_date=data.end_date.isoformat()) }}">Print / Save PDF</a>
+    </div>
+  </div>
+  <div class="admin-report-meta"><strong>{{ data.report_title }}</strong><span>{{ data.start_date.strftime("%d %b %Y") }} – {{ data.end_date.strftime("%d %b %Y") }}</span><span>Generated {{ data.generated_at.strftime("%d %b %Y, %H:%M") }}</span><span>{{ data.rows|length }} result(s)</span></div>
+  <div class="admin-data-table-wrap">
+    <table class="admin-data-table admin-report-table">
+      {% if data.rows %}
+      <thead><tr>{% for key in data.rows[0].keys() %}<th>{{ key|replace("_", " ")|title }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in data.rows %}<tr>{% for key, value in row.items() %}<td>{{ value if value is not none else "—" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      {% else %}
+      <tbody><tr><td class="admin-empty-cell">No records were found for this report period.</td></tr></tbody>
+      {% endif %}
+    </table>
+  </div>
+</section>
+{% endblock %}

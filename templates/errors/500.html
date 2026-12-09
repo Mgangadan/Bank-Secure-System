@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Request issue | BANKGUARD{% endblock %}
+{% block content %}
+<section class="message-card">
+  <p class="eyebrow">SECURE REQUEST</p>
+  <h1>We couldn't process that request.</h1>
+  <p>{{ message }}</p>
+  <a class="button button-primary" href="{{ url_for('index') }}">Return home</a>
+</section>
+{% endblock %}

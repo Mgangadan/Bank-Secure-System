@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Report Unrecognized Transaction | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fraud-alerts.css') }}">
+{% endblock %}
+{% block content %}
+<section class="transaction-form-page">
+  <a class="transaction-back" href="{{ url_for('alerts.alert_detail', alert_id=alert.alert_id) }}">← Back to alert details</a>
+  <article class="transaction-form-card">
+    <p class="eyebrow">CUSTOMER REPORT · SIMULATION</p>
+    <h1>Report Unrecognized Transaction</h1>
+    <p class="transaction-form-intro">Tell BANKGUARD if you do not recognize this saved transaction. Your report will be recorded for investigation; it will not change the original transaction or detection evidence.</p>
+    <div class="transaction-simulation-notice">
+      <strong>{{ alert.transaction_ref }}</strong> · {{ alert.transaction_type|replace("_", " ")|title }}
+      · {{ alert.currency }} {{ "{:,.2f}".format(alert.amount) }}
+      · {{ alert.created_at.strftime("%d %b %Y, %H:%M") }}
+    </div>
+    <form method="post" class="transaction-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="transaction-form-wide">Short explanation
+        <textarea name="explanation" minlength="10" maxlength="500" required rows="5" placeholder="Briefly explain why you do not recognize this transaction."></textarea>
+      </label>
+      <label class="transaction-form-wide report-confirmation">
+        <input type="checkbox" name="unrecognized_confirmation" value="confirmed" required>
+        I confirm that I do not recognize this transaction.
+      </label>
+      <div class="transaction-form-actions">
+        <a class="button button-secondary" href="{{ url_for('alerts.alert_detail', alert_id=alert.alert_id) }}">Cancel</a>
+        <button class="button button-primary" type="submit">Submit report</button>
+      </div>
+    </form>
+  </article>
+</section>
+{% endblock %}

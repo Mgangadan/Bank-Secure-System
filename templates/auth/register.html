@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Create account | BANKGUARD{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <aside class="auth-aside">
+    <p class="eyebrow">A SAFER WAY TO BANK</p>
+    <h1>Security that<br>moves with you.</h1>
+    <p>Join BANKGUARD and take control with intelligent protection built around your financial wellbeing.</p>
+    <div class="aside-promise"><span class="promise-check">✓</span><span><strong>Always protected</strong><small>Security-first account controls</small></span></div>
+    <div class="aside-promise"><span class="promise-check">✓</span><span><strong>Your privacy matters</strong><small>Your information stays yours</small></span></div>
+    <div class="aside-decoration" aria-hidden="true">BG</div>
+  </aside>
+  <div class="auth-panel">
+    <div class="panel-heading">
+      <p class="eyebrow">GET STARTED</p>
+      <h2>Create your account</h2>
+      <p>Enter your details to get started with secure banking.</p>
+    </div>
+    <form method="post" action="{{ url_for('auth.register') }}" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="full_name">Full name</label>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">♙</span>
+          <input id="full_name" name="full_name" type="text" autocomplete="name" maxlength="120" placeholder="e.g. Alex Morgan" value="{{ request.form.get('full_name', '') }}" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="email">Email address</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">@</span>
+            <input id="email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" value="{{ request.form.get('email', '') }}" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="phone">Phone number</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">⌕</span>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="24" placeholder="+1 555 010 1234" value="{{ request.form.get('phone', '') }}" required>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="username">Username</label>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">♙</span>
+          <input id="username" name="username" type="text" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" placeholder="Choose a username" value="{{ request.form.get('username', '') }}" required>
+        </div>
+        <small class="field-hint">3–32 letters, numbers, dots, hyphens or underscores.</small>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">⌑</span>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="At least 12 characters" required>
+            <button class="password-toggle" type="button" data-toggle-password="password" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="confirm_password">Confirm password</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">⌑</span>
+            <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="Enter it again" required>
+            <button class="password-toggle" type="button" data-toggle-password="confirm_password" aria-label="Show password">Show</button>
+          </div>
+        </div>
+      </div>
+      <label class="check-line terms-line">
+        <input type="checkbox" name="terms" value="accepted" required>
+        <span class="check-box" aria-hidden="true"></span>
+        <span>I agree to BANKGUARD's Terms &amp; Conditions and Privacy Policy.</span>
+      </label>
+      <button class="button button-primary button-full" type="submit">Create account <span aria-hidden="true">→</span></button>
+      <p class="form-foot">Already have an account? <a class="text-link" href="{{ url_for('auth.login') }}">Sign in</a></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

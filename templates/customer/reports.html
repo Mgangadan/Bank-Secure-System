@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Reports and analytics | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+{% block content %}
+<section class="reports-page">
+  <header class="reports-heading">
+    <div><p class="eyebrow">CUSTOMER REPORTING</p><h1>Reports &amp; analytics</h1><p>Explore transaction, fraud and account-security records saved in BANKGUARD.</p></div>
+    <a class="button button-secondary" href="{{ url_for('dashboard.customer_dashboard') }}">Back to dashboard</a>
+  </header>
+
+  <div class="reports-prototype-notice"><strong>Records-only reports.</strong> These summaries use BANKGUARD simulation records and are not statements from your bank or confirmation of real-world fraud.</div>
+
+  <section class="reports-period-panel" aria-label="Report filters">
+    <div><p class="eyebrow">REPORTING PERIOD</p><strong>{{ data.period_label }}</strong><small>{{ data.start_date.strftime("%d %b %Y") }} – {{ data.end_date.strftime("%d %b %Y") }} · Generated {{ data.generated_at.strftime("%d %b %Y, %H:%M") }}</small></div>
+    {% include "customer/_report_filters.html" %}
+  </section>
+
+  <section class="reports-summary-grid" aria-label="Transaction and security totals">
+    <article><span>Total transactions</span><strong>{{ data.summary.total_transactions }}</strong><small>All recorded statuses</small></article>
+    <article class="reports-card--deposit"><span>Total deposits</span><strong>KSh {{ "{:,.2f}".format(data.summary.total_deposits or 0) }}</strong><small>Successful deposits</small></article>
+    <article class="reports-card--withdrawal"><span>Total withdrawals</span><strong>KSh {{ "{:,.2f}".format(data.summary.total_withdrawals or 0) }}</strong><small>Successful withdrawals</small></article>
+    <article><span>Total transfers</span><strong>{{ data.summary.total_transfers }}</strong><small>KSh {{ "{:,.2f}".format(data.summary.total_transfer_amount or 0) }} transferred</small></article>
+    <article><span>Recorded fees</span><strong>KSh {{ "{:,.2f}".format(data.summary.total_recorded_fees or 0) }}</strong><small>Fee entries counted once</small></article>
+    <article class="reports-card--urgent"><span>Suspicious transactions</span><strong>{{ data.summary.suspicious_transactions }}</strong><small>Linked to review or alert records</small></article>
+    <article class="reports-card--urgent"><span>Unresolved fraud alerts</span><strong>{{ data.summary.unresolved_alerts }}</strong><small>Open or investigating</small></article>
+    <article class="reports-card--resolved"><span>Resolved fraud alerts</span><strong>{{ data.summary.resolved_alerts }}</strong><small>Marked resolved</small></article>
+    <article><span>Protective action requests</span><strong>{{ data.summary.protective_action_requests }}</strong><small>{{ data.summary.pending_protective_actions }} awaiting review</small></article>
+  </section>
+
+  <section class="reports-section">
+    <div class="reports-section-heading"><div><p class="eyebrow">VISUAL ANALYTICS</p><h2>Transaction activity</h2></div><a href="{{ url_for('reports.transaction_report', period=data.period, start_date=data.start_date.isoformat(), end_date=data.end_date.isoformat()) }}">View transaction report</a></div>
+    <div class="reports-chart-grid">
+      <article class="reports-chart-card"><h3>Deposits versus withdrawals</h3><div class="reports-chart-canvas"><canvas id="deposit-withdrawal-chart" aria-label="Deposits versus withdrawals chart"></canvas></div></article>
+      <article class="reports-chart-card"><h3>Activity over time</h3><div class="reports-chart-canvas"><canvas id="activity-chart" aria-label="Daily transaction amounts chart"></canvas></div></article>
+      <article class="reports-chart-card"><h3>Transaction types</h3><div class="reports-chart-canvas reports-chart-canvas--compact"><canvas id="type-chart" aria-label="Transaction types chart"></canvas></div></article>
+      <article class="reports-chart-card"><h3>Monthly transaction summary</h3><div class="reports-chart-canvas"><canvas id="monthly-chart" aria-label="Monthly transaction summary chart"></canvas></div></article>
+      <article class="reports-chart-card"><h3>Suspicious alerts over time</h3><div class="reports-chart-canvas"><canvas id="fraud-chart" aria-label="Fraud alerts over time chart"></canvas></div></article>
+      <article class="reports-chart-card"><h3>Recorded fees and deductions</h3><div class="reports-chart-canvas"><canvas id="fees-chart" aria-label="Fees and deductions over time chart"></canvas></div></article>
+    </div>
+  </section>
+
+  <section class="reports-section">
+    <div class="reports-section-heading"><div><p class="eyebrow">REPORT LIBRARY</p><h2>Explore detailed reports</h2></div></div>
+    <div class="reports-library">
+      <a href="{{ url_for('reports.transaction_report', period=data.period, start_date=data.start_date.isoformat(), end_date=data.end_date.isoformat()) }}"><strong>Transaction report</strong><span>Deposits, withdrawals, transfers and recorded fees</span><b>Open report →</b></a>
+      <a href="{{ url_for('reports.deduction_report', period=data.period, start_date=data.start_date.isoformat(), end_date=data.end_date.isoformat()) }}"><strong>Suspicious deduction analysis</strong><span>Small deductions, authorization, duplicate references and ledger differences</span><b>Open report →</b></a>
+      <a href="{{ url_for('reports.fraud_report', period=data.period, start_date=data.start_date.isoformat(), end_date=data.end_date.isoformat()) }}"><strong>Fraud and unauthorized reports</strong><span>Alerts by risk and customer-submitted unauthorized reports</span><b>Open report →</b></a>
+      <a href="{{ url_for('reports.security_report', period=data.period, start_date=data.start_date.isoformat(), end_date=data.end_date.isoformat()) }}"><strong>Account security summary</strong><span>Masked accounts and protective action decisions</span><b>Open report →</b></a>
+    </div>
+  </section>
+</section>
+<script id="report-chart-data" type="application/json">{{ data.chart_data|tojson }}</script>
+{% endblock %}
+{% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/reports.js') }}" defer></script>
+{% endblock %}

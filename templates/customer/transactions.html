@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Transaction History | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+{% endblock %}
+{% block content %}
+<section class="transaction-page">
+  <div class="transaction-page-heading">
+    <div><p class="eyebrow">SIMULATED ACCOUNT ACTIVITY</p><h1>Transaction history</h1><p>Review and filter transactions recorded in your BANKGUARD accounts.</p></div>
+    <a class="button button-primary" href="{{ url_for('transactions.add_transaction') }}">Record a transaction</a>
+  </div>
+  <div class="transaction-simulation-notice"><strong>Simulation only.</strong> These records update simulated balances; BANKGUARD does not send money or connect to a real bank.</div>
+  <form class="transaction-filters" method="get" action="{{ url_for('transactions.search_transactions') }}">
+    <label>Reference<input type="search" name="reference" maxlength="64" value="{{ filters.reference }}" placeholder="Search reference"></label>
+    <label>Type<select name="type"><option value="">All types</option>{% for value in ["deposit", "withdrawal", "transfer", "bank_fee"] %}<option value="{{ value }}" {{ "selected" if filters.type == value else "" }}>{{ value|replace("_", " ")|title }}</option>{% endfor %}</select></label>
+    <label>Status<select name="status"><option value="">All statuses</option>{% for value in ["successful", "pending", "failed"] %}<option value="{{ value }}" {{ "selected" if filters.status == value else "" }}>{{ value|title }}</option>{% endfor %}</select></label>
+    <label>From<input type="date" name="start_date" value="{{ filters.start_date }}"></label>
+    <label>To<input type="date" name="end_date" value="{{ filters.end_date }}"></label>
+    <label>Sort<select name="sort"><option value="newest" {{ "selected" if filters.sort == "newest" else "" }}>Newest first</option><option value="oldest" {{ "selected" if filters.sort == "oldest" else "" }}>Oldest first</option></select></label>
+    <div class="transaction-filter-actions"><button class="button button-primary" type="submit">Apply filters</button><a class="button button-secondary" href="{{ url_for('transactions.transactions') }}">Clear</a></div>
+  </form>
+  <div class="transaction-table-wrap">
+    <table class="transaction-table">
+      <thead><tr><th>Reference</th><th>Bank / account</th><th>Type</th><th>Amount</th><th>Fee</th><th>Date &amp; time</th><th>Description</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for transaction in transactions %}
+        <tr>
+          <td><a class="transaction-reference" href="{{ url_for('transactions.view_transaction', transaction_id=transaction.transaction_id) }}">{{ transaction.transaction_reference }}</a></td>
+          <td>{{ transaction.bank_name or "—" }}<small>•••• {{ transaction.account_last4 or "----" }}</small></td>
+          <td>{{ transaction.transaction_type|replace("_", " ")|title }}</td>
+          <td>KSh {{ "{:,.2f}".format(transaction.amount) }}</td>
+          <td>KSh {{ "{:,.2f}".format(transaction.transaction_fee) }}</td>
+          <td>{{ transaction.transaction_date.strftime("%d %b %Y, %H:%M") }}</td>
+          <td class="transaction-description">{{ transaction.description or "—" }}</td>
+          <td><span class="transaction-status status-{{ transaction.transaction_status }}">{{ transaction.transaction_status|title }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td class="transaction-empty" colspan="8"><strong>No transactions found</strong><span>Record a simulated deposit, withdrawal, transfer or bank fee to get started.</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

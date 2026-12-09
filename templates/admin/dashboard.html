@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Administrator dashboard | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fraud-alerts.css') }}">
+{% endblock %}
+{% block content %}
+<section class="admin-page">
+  <header class="admin-page-heading">
+    <div><p class="eyebrow">BANKGUARD ADMINISTRATION</p><h1>System dashboard</h1><p>Monitor BANKGUARD prototype records and review customer requests.</p></div>
+    <form method="post" action="{{ url_for('admin.admin_logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-secondary" type="submit">Sign out</button></form>
+  </header>
+  <div class="admin-prototype-notice"><strong>Simulation environment:</strong> Administrator actions update BANKGUARD records only. They cannot freeze real bank accounts or reverse actual transactions.</div>
+
+  <section class="admin-stat-grid" aria-label="System totals">
+    <article><span>Registered customers</span><strong>{{ dashboard.summary.total_customers }}</strong><a href="{{ url_for('admin.admin_customers') }}">Manage customers</a></article>
+    <article><span>Monitored accounts</span><strong>{{ dashboard.summary.monitored_accounts }}</strong><small>Prototype monitoring enabled</small></article>
+    <article><span>Recorded transactions</span><strong>{{ dashboard.summary.total_transactions }}</strong><a href="{{ url_for('admin.admin_reports', report='transactions') }}">View report</a></article>
+    <article class="admin-stat--urgent"><span>Suspicious transactions</span><strong>{{ dashboard.summary.suspicious_transactions }}</strong><a href="{{ url_for('admin.admin_fraud_alerts') }}">Review signals</a></article>
+    <article class="admin-stat--urgent"><span>High-risk alerts</span><strong>{{ dashboard.summary.high_risk_alerts }}</strong><a href="{{ url_for('admin.admin_reports', report='high-risk') }}">High-risk report</a></article>
+    <article><span>Unresolved fraud alerts</span><strong>{{ dashboard.summary.unresolved_alerts }}</strong><a href="{{ url_for('admin.admin_fraud_alerts') }}">Open queue</a></article>
+    <article class="admin-stat--resolved"><span>Resolved fraud cases</span><strong>{{ dashboard.summary.resolved_fraud_cases }}</strong></article>
+    <article class="admin-stat--pending"><span>Pending protective requests</span><strong>{{ dashboard.summary.pending_protective_actions }}</strong><a href="{{ url_for('admin.admin_protective_actions') }}">Review requests</a></article>
+  </section>
+
+  <section class="admin-actions-panel">
+    <div><p class="eyebrow">ADMIN TOOLS</p><h2>Review and manage</h2></div>
+    <div class="admin-actions">
+      <form method="post" action="{{ url_for('admin.manual_fraud_scan') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-primary" type="submit">Run simulated fraud scan</button></form>
+      <a class="button button-secondary" href="{{ url_for('admin.admin_fraud_alerts') }}">Fraud alerts and investigations</a>
+      <a class="button button-secondary" href="{{ url_for('admin.admin_customers') }}">Customer management</a>
+      <a class="button button-secondary" href="{{ url_for('admin.admin_protective_actions') }}">Protective action requests</a>
+      <a class="button button-secondary" href="{{ url_for('authorization.admin_authorization_review') }}">Authorization review</a>
+      <a class="button button-secondary" href="{{ url_for('admin.admin_system_monitoring') }}">System monitoring</a>
+      <a class="button button-secondary" href="{{ url_for('admin.admin_reports') }}">Administrator reports</a>
+    </div>
+  </section>
+
+  <div class="admin-dashboard-grid">
+    <section class="admin-panel">
+      <div class="admin-panel-heading"><div><p class="eyebrow">LATEST SIGNALS</p><h2>Recent fraud alerts</h2></div><a href="{{ url_for('admin.admin_fraud_alerts') }}">View queue</a></div>
+      <div class="admin-compact-list">
+        {% for alert in dashboard.recent_alerts %}
+        <a href="{{ url_for('admin.admin_fraud_case', alert_id=alert.alert_id) }}" class="admin-compact-row">
+          <span class="risk-label risk-{{ alert.risk_level }}">{{ alert.risk_level|title }}</span>
+          <span><strong>{{ alert.transaction_ref }} · {{ alert.full_name }}</strong><small>{{ alert.investigation_status|replace("_", " ")|title }} · {{ alert.created_at.strftime("%d %b %Y, %H:%M") }}</small></span>
+        </a>
+        {% else %}<p class="admin-empty">No fraud alerts are recorded.</p>{% endfor %}
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <div class="admin-panel-heading"><div><p class="eyebrow">LEDGER ACTIVITY</p><h2>Recent transactions</h2></div><a href="{{ url_for('admin.admin_reports', report='transactions') }}">Report</a></div>
+      <div class="admin-compact-list">
+        {% for transaction in dashboard.recent_transactions %}
+        <div class="admin-compact-row">
+          <span class="admin-transaction-type">{{ transaction.transaction_type|replace("_", " ")|title }}</span>
+          <span><strong>{{ transaction.transaction_reference }} · {{ transaction.full_name }}</strong><small>{{ transaction.currency }} {{ "{:,.2f}".format(transaction.amount) }} · {{ transaction.transaction_date.strftime("%d %b, %H:%M") }}{% if transaction.account_last4 %} · •••• {{ transaction.account_last4 }}{% endif %}</small></span>
+        </div>
+        {% else %}<p class="admin-empty">No transaction records are available.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <div class="admin-dashboard-grid">
+    <section class="admin-panel">
+      <div class="admin-panel-heading"><div><p class="eyebrow">AUDIT TRAIL</p><h2>Recent administrator and system actions</h2></div><a href="{{ url_for('admin.admin_system_monitoring') }}">Monitoring</a></div>
+      <div class="admin-compact-list">
+        {% for event in dashboard.recent_admin_actions %}
+        <div class="admin-compact-row"><span class="admin-event-icon">A</span><span><strong>{{ event.action|replace("_", " ")|title }}{% if event.actor_name %} · {{ event.actor_name }}{% endif %}</strong><small>{{ event.details }} · {{ event.created_at.strftime("%d %b %Y, %H:%M") }}</small></span></div>
+        {% else %}<p class="admin-empty">No audit entries are recorded yet.</p>{% endfor %}
+      </div>
+    </section>
+    <section class="admin-panel">
+      <div class="admin-panel-heading"><div><p class="eyebrow">SYSTEM EVENTS</p><h2>Detection failures requiring review</h2></div><a href="{{ url_for('admin.admin_system_monitoring') }}">View events</a></div>
+      <div class="admin-compact-list">
+        {% for event in dashboard.security_events %}
+        <div class="admin-compact-row admin-compact-row--warning"><span class="admin-event-icon">!</span><span><strong>{{ event.error_type }} · {{ event.operation }}</strong><small>{{ event.error_message }} · {{ event.created_at.strftime("%d %b %Y, %H:%M") }}</small></span></div>
+        {% else %}<p class="admin-empty">No open security events.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}

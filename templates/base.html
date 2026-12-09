@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}BANKGUARD{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block styles %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {% block site_header %}
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="BANKGUARD home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 44"><path d="M20 2 4 8v12c0 10.1 6.8 18.1 16 22 9.2-3.9 16-11.9 16-22V8L20 2Z" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="m13 21 4.5 4.5L27 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-name">BANK<span>GUARD</span><small>SECURE BANKING</small></span>
+    </a>
+    <span class="header-assurance"><span class="status-dot"></span> Your security comes first</span>
+  </header>
+  {% endblock %}
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" role="status" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block site_footer %}
+  <footer class="site-footer">
+    <span>© {{ 2026 }} BANKGUARD</span>
+    <span>Protecting Your Money. Securing Your Future.</span>
+    <span class="footer-lock">⌑ &nbsp; Secure connection</span>
+  </footer>
+  {% endblock %}
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  {% block page_scripts %}{% endblock %}
+</body>
+</html>

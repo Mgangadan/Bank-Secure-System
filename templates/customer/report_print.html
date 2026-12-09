@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Printable {{ report_type|title }} report | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+{% block content %}
+<section class="reports-page reports-print-page">
+  <div class="reports-print-actions">
+    <button class="button button-primary" type="button" onclick="window.print()">Print / Save as PDF</button>
+    <a class="button button-secondary" href="{{ url_for('reports.reports') }}">Back to reports</a>
+  </div>
+  <header class="reports-heading">
+    <div><p class="eyebrow">BANKGUARD · SIMULATION RECORDS</p><h1>{{ {
+      "transactions": "Transaction report",
+      "fraud": "Fraud and unauthorized activity report",
+      "deductions": "Suspicious deduction analysis",
+      "security": "Account security summary"
+    }[report_type] }}</h1><p>Customer: {{ data.customer.full_name }}</p></div>
+    <div class="reports-print-brand">BANKGUARD<br><small>NO LIVE BANK CONNECTION</small></div>
+  </header>
+  <div class="reports-report-meta">
+    <span><strong>Period</strong> {{ data.start_date.strftime("%d %b %Y") }} – {{ data.end_date.strftime("%d %b %Y") }}</span>
+    <span><strong>Generated</strong> {{ data.generated_at.strftime("%d %b %Y, %H:%M") }}</span>
+  </div>
+  {% include "customer/_report_content.html" %}
+  <p class="reports-print-disclaimer">This document contains BANKGUARD prototype records only. It is not a bank statement and does not confirm real-world fraud.</p>
+</section>
+{% endblock %}

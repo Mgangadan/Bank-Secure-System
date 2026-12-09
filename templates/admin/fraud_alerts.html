@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Fraud Review | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fraud-alerts.css') }}">
+{% endblock %}
+{% block content %}
+<section class="transaction-page">
+  <div class="transaction-page-heading"><div><p class="eyebrow">ADMINISTRATOR INVESTIGATION</p><h1>Fraud review queue</h1><p>Screening signals and customer records for investigator review.</p></div></div>
+  <div class="transaction-simulation-notice"><strong>Review responsibly.</strong> Automated alerts are not proof of fraud. Verify evidence before recording a decision.</div>
+  <form class="transaction-filters fraud-alert-filters" method="get" action="{{ url_for('admin.admin_fraud_alerts') }}">
+    <label>Risk level<select name="risk_level"><option value="">All risk levels</option>{% for value in ["high", "medium", "low"] %}<option value="{{ value }}" {{ "selected" if filters.risk_level == value else "" }}>{{ value|title }}</option>{% endfor %}</select></label>
+    <label>Investigation status<select name="status"><option value="">All statuses</option>{% for value in statuses %}<option value="{{ value }}" {{ "selected" if filters.investigation_status == value else "" }}>{{ value|replace("_", " ")|title }}</option>{% endfor %}</select></label>
+    <label>Transaction reference<input type="search" name="reference" maxlength="64" value="{{ filters.reference }}" placeholder="Search reference"></label>
+    <div class="transaction-filter-actions"><button class="button button-primary" type="submit">Apply filters</button><a class="button button-secondary" href="{{ url_for('admin.admin_fraud_alerts') }}">Clear</a></div>
+  </form>
+  <div class="transaction-table-wrap">
+    <table class="transaction-table admin-fraud-table">
+      <thead><tr><th>Transaction</th><th>Customer</th><th>Bank account</th><th>Amount</th><th>Detection</th><th>Risk</th><th>Reason</th><th>Detected</th><th>Investigation decision</th></tr></thead>
+      <tbody>
+      {% for alert in alerts %}
+      <tr>
+        <td><a href="{{ url_for('admin.admin_fraud_case', alert_id=alert.alert_id) }}">{{ alert.transaction_ref }}</a><small>ID {{ alert.transaction_id or "account-level" }}</small></td>
+        <td>{{ alert.full_name }}<small>Customer {{ alert.user_id }}</small></td>
+        <td>{{ alert.bank_name or "—" }}<small>•••• {{ alert.account_last4 or "----" }}</small></td>
+        <td>{{ alert.currency }} {{ "{:,.2f}".format(alert.amount) }}</td>
+        <td>{{ alert.detection_category|replace("_", " ")|title }}</td>
+        <td><span class="risk-label risk-{{ alert.risk_level }}">{{ alert.risk_level|title }} · {{ alert.risk_score }}</span></td>
+        <td class="fraud-reason">{{ alert.reason }}</td>
+        <td>{{ alert.created_at.strftime("%d %b %Y, %H:%M") }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.update_fraud_alert_decision', alert_id=alert.alert_id) }}" class="decision-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <select name="status" aria-label="Investigation status">{% for value in statuses %}<option value="{{ value }}" {{ "selected" if value == alert.investigation_status else "" }}>{{ value|title }}</option>{% endfor %}</select>
+            <input name="decision" maxlength="500" minlength="5" placeholder="Decision note (5–500 chars)" required>
+            <button type="submit" class="button button-primary">Save decision</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td class="transaction-empty" colspan="9"><strong>No fraud alerts</strong><span>Unresolved detection signals will appear here.</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <section class="admin-failure-panel">
+    <h2>Detection failures requiring review</h2>
+    {% for failure in failures %}
+      <article><strong>{{ failure.error_type }}</strong><span>{{ failure.operation }} · {{ failure.created_at.strftime("%d %b %Y, %H:%M") }}</span><p>{{ failure.error_message }}</p></article>
+    {% else %}
+      <p>No unreviewed detection failures.</p>
+    {% endfor %}
+  </section>
+
+  <section class="admin-adjustment-panel">
+    <h2>Record an approved simulated balance adjustment</h2>
+    <p>Use only with a documented decision. The adjustment and balance update are stored together.</p>
+    <form method="post" class="adjustment-form" action="{{ url_for('admin.add_account_adjustment') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Simulated account ID<input type="number" name="account_id" min="1" required></label>
+      <label>Signed amount (KSh)<input type="number" name="amount" step="0.01" required placeholder="-1.00 or 1.00"></label>
+      <label>Adjustment type<select name="adjustment_type"><option value="correction">Correction</option><option value="fee">Fee</option><option value="tax">Tax</option><option value="other">Other</option></select></label>
+      <label>Reason<input type="text" name="reason" minlength="5" maxlength="500" required></label>
+      <button class="button button-primary" type="submit">Record adjustment</button>
+    </form>
+  </section>
+</section>
+{% endblock %}

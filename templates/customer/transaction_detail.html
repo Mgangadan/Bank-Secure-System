@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ transaction.transaction_reference }} | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+{% endblock %}
+{% block content %}
+<section class="transaction-form-page">
+  <a class="transaction-back" href="{{ url_for('transactions.transactions') }}">← Back to transaction history</a>
+  <article class="transaction-detail-card">
+    <p class="eyebrow">TRANSACTION DETAILS · SIMULATION</p>
+    <div class="transaction-detail-heading"><h1>{{ transaction.transaction_reference }}</h1><span class="transaction-status status-{{ transaction.transaction_status }}">{{ transaction.transaction_status|title }}</span></div>
+    <dl class="transaction-detail-list">
+      <div><dt>Transaction type</dt><dd>{{ transaction.transaction_type|replace("_", " ")|title }}</dd></div>
+      <div><dt>Amount</dt><dd>KSh {{ "{:,.2f}".format(transaction.amount) }}</dd></div>
+      <div><dt>Fee</dt><dd>KSh {{ "{:,.2f}".format(transaction.transaction_fee) }}</dd></div>
+      <div><dt>Source account</dt><dd>{{ transaction.bank_name or "—" }} · •••• {{ transaction.account_last4 or "----" }}</dd></div>
+      {% if transaction.destination_bank_name %}<div><dt>Destination account</dt><dd>{{ transaction.destination_bank_name }} · •••• {{ transaction.destination_last4 }}</dd></div>{% endif %}
+      <div><dt>Date and time</dt><dd>{{ transaction.transaction_date.strftime("%d %B %Y, %H:%M:%S") }}</dd></div>
+      <div><dt>Full reference</dt><dd>{{ transaction.transaction_reference }}</dd></div>
+      <div class="transaction-detail-wide"><dt>Description</dt><dd>{{ transaction.description or "—" }}</dd></div>
+      {% if transaction.fee_description %}<div class="transaction-detail-wide"><dt>Fee explanation</dt><dd>{{ transaction.fee_description }}</dd></div>{% endif %}
+    </dl>
+    <p class="transaction-detail-disclaimer">Simulation only — this record does not represent a real bank transaction.</p>
+  </article>
+</section>
+{% endblock %}

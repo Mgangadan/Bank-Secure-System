@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Authorization Review | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+{% endblock %}
+{% block content %}
+<section class="transaction-page">
+  <div class="transaction-page-heading"><div><p class="eyebrow">ADMINISTRATOR REVIEW QUEUE</p><h1>Authorization investigations</h1><p>Transactions reported by customers or missing/inconsistent authorization evidence.</p></div></div>
+  <div class="transaction-simulation-notice"><strong>Review guidance:</strong> Missing simulated authorization evidence is not conclusive proof of fraud. Do not treat it as a verified bank finding.</div>
+  <div class="transaction-table-wrap">
+    <table class="transaction-table">
+      <thead><tr><th>Reference</th><th>Customer</th><th>Type / amount</th><th>Transaction date</th><th>Reason</th><th>Authorization records</th><th>Customer report</th></tr></thead>
+      <tbody>
+      {% for record in records %}
+      <tr>
+        <td>{{ record.transaction_reference }}</td>
+        <td>{{ record.full_name }} <small>ID {{ record.customer_id }}</small></td>
+        <td>{{ record.transaction_type|replace("_", " ")|title }}<small>KSh {{ "{:,.2f}".format(record.amount) }}</small></td>
+        <td>{{ record.transaction_date.strftime("%d %b %Y, %H:%M") }}</td>
+        <td>{{ record.review_reason|replace("_", " ")|title }}</td>
+        <td>{{ record.authorization_count }}</td>
+        <td>{{ record.customer_report or "—" }}</td>
+      </tr>
+      {% else %}
+      <tr><td class="transaction-empty" colspan="7"><strong>No authorization investigations</strong><span>Customer reports and verification exceptions will be listed here.</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

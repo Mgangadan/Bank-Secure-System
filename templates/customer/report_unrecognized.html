@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Report Unrecognized Transaction | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+{% endblock %}
+{% block content %}
+<section class="transaction-form-page">
+  <a class="transaction-back" href="{{ url_for('authorization.authorization_detail', transaction_id=transaction.transaction_id) }}">← Back to authorization details</a>
+  <article class="transaction-detail-card">
+    <p class="eyebrow">CUSTOMER SECURITY REPORT</p>
+    <h1>Report unrecognized transaction</h1>
+    <p class="transaction-form-intro">This records your concern for investigation. It does not change or replace the transaction's original authorization evidence, and it does not by itself establish fraud.</p>
+    <dl class="transaction-detail-list">
+      <div><dt>Transaction reference</dt><dd>{{ transaction.transaction_reference }}</dd></div>
+      <div><dt>Type and amount</dt><dd>{{ transaction.transaction_type|replace("_", " ")|title }} · KSh {{ "{:,.2f}".format(transaction.amount) }}</dd></div>
+      <div><dt>Bank account</dt><dd>{{ transaction.bank_name or "—" }} · •••• {{ transaction.account_last4 or "----" }}</dd></div>
+      <div><dt>Date</dt><dd>{{ transaction.transaction_date.strftime("%d %B %Y, %H:%M") }}</dd></div>
+      <div class="transaction-detail-wide"><dt>Authorization check</dt><dd>{{ transaction.verification_status }}</dd></div>
+    </dl>
+    <form method="post" class="transaction-form report-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="transaction-form-wide report-confirmation"><input type="checkbox" name="unrecognized_confirmation" value="confirmed" required> I confirm that I do not recognize this transaction.</label>
+      <label class="transaction-form-wide">Brief explanation
+        <textarea name="explanation" rows="4" minlength="10" maxlength="500" required placeholder="Tell us why you do not recognize this transaction (10–500 characters).">{{ request.form.get("explanation", "") }}</textarea>
+      </label>
+      <div class="transaction-form-actions"><a class="button button-secondary" href="{{ url_for('authorization.authorization_detail', transaction_id=transaction.transaction_id) }}">Cancel</a><button class="button button-primary" type="submit">Submit report</button></div>
+    </form>
+  </article>
+</section>
+{% endblock %}

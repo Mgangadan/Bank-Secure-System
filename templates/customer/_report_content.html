@@ -1,0 +1,123 @@
+{% if report_type == "transactions" %}
+<div class="report-table-wrap">
+  <table class="report-table">
+    <thead><tr><th>Date</th><th>Reference</th><th>Type</th><th>Account</th><th>Amount</th><th>Fee</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for row in data.transactions %}
+      <tr>
+        <td>{{ row.transaction_date.strftime("%d %b %Y, %H:%M") }}</td>
+        <td>{{ row.transaction_reference }}</td>
+        <td>{{ row.transaction_type|replace("_", " ")|title }}</td>
+        <td>{{ row.bank_name or "—" }}{% if row.account_last4 %}<small>•••• {{ row.account_last4 }}</small>{% endif %}</td>
+        <td>{{ row.currency }} {{ "{:,.2f}".format(row.amount) }}</td>
+        <td>{{ row.currency }} {{ "{:,.2f}".format(row.transaction_fee) }}</td>
+        <td><span class="report-status report-status--{{ row.transaction_status }}">{{ row.transaction_status|title }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td class="report-empty" colspan="7">No transactions were recorded in this period.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% elif report_type == "fraud" %}
+<div class="report-table-wrap">
+  <table class="report-table">
+    <thead><tr><th>Detected</th><th>Reference</th><th>Risk</th><th>Category</th><th>Status</th><th>Reason</th></tr></thead>
+    <tbody>
+      {% for row in data.fraud_alerts %}
+      <tr>
+        <td>{{ row.created_at.strftime("%d %b %Y, %H:%M") }}</td>
+        <td>{{ row.transaction_ref }}{% if row.account_last4 %}<small>{{ row.bank_name }} · •••• {{ row.account_last4 }}</small>{% endif %}</td>
+        <td><span class="report-risk report-risk--{{ row.risk_level }}">{{ row.risk_level|title }}</span></td>
+        <td>{{ row.detection_category|replace("_", " ")|title }}</td>
+        <td>{{ row.investigation_status|title }}</td>
+        <td>{{ row.reason }}</td>
+      </tr>
+      {% else %}
+      <tr><td class="report-empty" colspan="6">No fraud alerts were recorded in this period.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<section class="report-subsection">
+  <div class="report-section-heading"><div><p class="eyebrow">CUSTOMER REPORTS</p><h2>Unauthorized transaction reports</h2></div></div>
+  <div class="report-table-wrap">
+    <table class="report-table">
+      <thead><tr><th>Submitted</th><th>Reference</th><th>Account</th><th>Status</th><th>Customer explanation</th></tr></thead>
+      <tbody>
+        {% for row in data.unauthorized_reports %}
+        <tr><td>{{ row.created_at.strftime("%d %b %Y, %H:%M") }}</td><td>{{ row.transaction_reference }}</td><td>{{ row.bank_name or "—" }}{% if row.account_last4 %}<small>•••• {{ row.account_last4 }}</small>{% endif %}</td><td>{{ row.report_status|title }}</td><td>{{ row.explanation }}</td></tr>
+        {% else %}
+        <tr><td class="report-empty" colspan="5">No unauthorized transaction reports were submitted in this period.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% elif report_type == "deductions" %}
+<div class="report-caution"><strong>Review guidance:</strong> A KSh 1 deduction is not automatically fraud. These records are marked for context using recorded fee descriptions, references, authorization evidence and repeated-activity checks. A flag is not a fraud finding.</div>
+<div class="report-table-wrap">
+  <table class="report-table">
+    <thead><tr><th>Date</th><th>Reference</th><th>Type / account</th><th>Amount</th><th>Review indicators</th></tr></thead>
+    <tbody>
+      {% for row in data.deductions %}
+      <tr>
+        <td>{{ row.transaction_date.strftime("%d %b %Y, %H:%M") }}</td>
+        <td>{{ row.transaction_reference }}</td>
+        <td>{{ row.transaction_type|replace("_", " ")|title }}<small>{{ row.bank_name or "Account" }} · •••• {{ row.account_last4 or "----" }}</small></td>
+        <td>{{ row.currency }} {{ "{:,.2f}".format(row.amount) }}</td>
+        <td>{% for flag in row.review_flags %}<span class="report-flag {{ 'report-flag--safe' if 'Documented' in flag else 'report-flag--review' }}">{{ flag }}</span>{% else %}<span class="report-muted">No review indicator</span>{% endfor %}</td>
+      </tr>
+      {% else %}
+      <tr><td class="report-empty" colspan="5">No successful withdrawals or standalone bank-fee deductions were recorded in this period.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<section class="report-subsection">
+  <div class="report-section-heading"><div><p class="eyebrow">LEDGER RECONCILIATION</p><h2>Recorded balance versus calculated balance</h2></div><span class="report-muted">Current balance compared with the full ledger since opening balance.</span></div>
+  {% if data.reconciliation_findings %}
+  <div class="report-table-wrap">
+    <table class="report-table">
+      <thead><tr><th>Account</th><th>Reference</th><th>Difference</th><th>Analysis</th></tr></thead>
+      <tbody>
+        {% for row in data.reconciliation_findings %}
+        <tr><td>{{ row.bank_name }} · •••• {{ row.account_last4 or "----" }}</td><td>{{ row.transaction_reference }}</td><td>{{ row.currency }} {{ "{:,.2f}".format(row.amount) }}</td><td>{{ row.reason }}{% if row.detection_category == "unexplained_small_deduction" %}<small>This is a small ledger difference requiring review; it is not automatically classified as fraud.</small>{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="report-empty-card">No balance difference was detected between the current simulated account balances and recorded ledger entries.</div>{% endif %}
+</section>
+{% else %}
+<section class="report-subsection">
+  <div class="report-section-heading"><div><p class="eyebrow">SIMULATED ACCOUNTS</p><h2>Account security summary</h2></div></div>
+  <div class="report-table-wrap">
+    <table class="report-table">
+      <thead><tr><th>Bank account</th><th>Type</th><th>Balance</th><th>Monitoring</th><th>Opening baseline</th></tr></thead>
+      <tbody>
+        {% for row in data.accounts %}
+        <tr><td>{{ row.bank_name }}<small>•••• {{ row.account_last4 }}</small></td><td>{{ row.account_type }}</td><td>{{ row.currency }} {{ "{:,.2f}".format(row.balance) }}</td><td>{{ "Enabled (prototype)" if row.monitoring_status == "active" else "Disabled" }}</td><td>{{ row.opening_balance_date.strftime("%d %b %Y") }} · {{ row.currency }} {{ "{:,.2f}".format(row.opening_balance) }}</td></tr>
+        {% else %}
+        <tr><td class="report-empty" colspan="5">No simulated accounts are linked to this customer.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="report-subsection">
+  <div class="report-section-heading"><div><p class="eyebrow">PROTECTIVE REQUESTS</p><h2>Request status history</h2></div></div>
+  <div class="report-table-wrap">
+    <table class="report-table">
+      <thead><tr><th>Submitted</th><th>Action</th><th>Account / transaction</th><th>Status</th><th>Administrator response</th></tr></thead>
+      <tbody>
+        {% for row in data.protective_actions %}
+        <tr><td>{{ row.created_at.strftime("%d %b %Y, %H:%M") }}</td><td>{{ row.action_type|replace("_", " ")|title }}<small>{{ row.reason }}</small></td><td>{{ row.bank_name }} · •••• {{ row.account_last4 }}{% if row.transaction_reference %}<small>{{ row.transaction_reference }}</small>{% endif %}</td><td>{{ row.status }}</td><td>{{ row.administrator_response or "Awaiting administrator review" }}</td></tr>
+        {% else %}
+        <tr><td class="report-empty" colspan="5">No protective requests were submitted in this period.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ report_type|title }} report | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+{% block content %}
+<section class="reports-page">
+  <header class="reports-heading">
+    <div><p class="eyebrow">CUSTOMER REPORT</p><h1>{{ {
+      "transactions": "Transaction report",
+      "fraud": "Fraud and unauthorized activity",
+      "deductions": "Suspicious deduction analysis",
+      "security": "Account security summary"
+    }[report_type] }}</h1><p>Customer: {{ data.customer.full_name }} · Reporting period: {{ data.period_label }}</p></div>
+    <a class="button button-secondary" href="{{ url_for('reports.reports', period=data.period, start_date=data.start_date.isoformat(), end_date=data.end_date.isoformat()) }}">Reports overview</a>
+  </header>
+  <div class="reports-report-meta">
+    <span><strong>From</strong> {{ data.start_date.strftime("%d %b %Y") }}</span>
+    <span><strong>To</strong> {{ data.end_date.strftime("%d %b %Y") }}</span>
+    <span><strong>Generated</strong> {{ data.generated_at.strftime("%d %b %Y, %H:%M") }}</span>
+  </div>
+  <div class="reports-toolbar">
+    {% include "customer/_report_filters.html" %}
+    <div class="reports-export-actions">
+      <a class="button button-secondary" href="{{ url_for('reports.export_csv', report=report_type, period=data.period, start_date=data.start_date.isoformat(), end_date=data.end_date.isoformat()) }}">Download CSV</a>
+      <a class="button button-primary" href="{{ url_for('reports.export_pdf', report=report_type, period=data.period, start_date=data.start_date.isoformat(), end_date=data.end_date.isoformat()) }}">Print / Save as PDF</a>
+    </div>
+  </div>
+  <div class="reports-prototype-notice"><strong>Prototype records only.</strong> This report does not represent a bank statement or confirmed real-world fraud.</div>
+  {% include "customer/_report_content.html" %}
+</section>
+{% endblock %}

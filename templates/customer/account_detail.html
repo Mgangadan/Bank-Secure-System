@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ account.bank_name }} Details | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
+{% endblock %}
+{% block content %}
+<section class="account-detail-page">
+  <a class="account-back-link" href="{{ url_for('accounts.accounts') }}">← Back to My Bank Accounts</a>
+  <article class="account-detail-card">
+    <div class="account-detail-heading">
+      <span class="bank-symbol bank-symbol-large" aria-hidden="true">{{ account.bank_name[:1]|upper }}</span>
+      <div><p class="eyebrow">SIMULATED ACCOUNT DETAILS</p><h1>{{ account.bank_name }}</h1><p>{{ account.account_type }} account · •••• •••• {{ account.account_last4 }}</p></div>
+      <a class="button button-secondary" href="{{ url_for('accounts.edit_account', account_id=account.account_id) }}">Edit account</a>
+    </div>
+    <div class="prototype-notice" role="note">
+      <span aria-hidden="true">ⓘ</span>
+      <p><strong>Prototype only.</strong> This record is not connected to a bank. Monitoring status is a saved preference and does not monitor real transactions.</p>
+    </div>
+    <dl class="account-detail-list">
+      <div><dt>Bank name</dt><dd>{{ account.bank_name }}</dd></div>
+      <div><dt>Account number</dt><dd>•••• •••• {{ account.account_last4 }}</dd></div>
+      <div><dt>Account holder</dt><dd>{{ account.account_holder_name }}</dd></div>
+      <div><dt>Account type</dt><dd>{{ account.account_type }}</dd></div>
+      <div><dt>Current simulated balance</dt><dd class="detail-balance">KSh {{ "{:,.2f}".format(account.balance) }}</dd></div>
+      <div><dt>Registered</dt><dd>{{ account.created_at.strftime("%d %B %Y") }}</dd></div>
+      <div><dt>Monitoring preference</dt><dd><span class="monitoring-badge {{ 'is-active' if account.monitoring_status == 'active' else 'is-inactive' }}">{{ "Enabled (prototype only)" if account.monitoring_status == "active" else "Disabled" }}</span></dd></div>
+      {% if account.account_description %}<div class="account-detail-description"><dt>Description</dt><dd>{{ account.account_description }}</dd></div>{% endif %}
+    </dl>
+    <section class="recent-account-transactions">
+      <div><p class="eyebrow">ACCOUNT ACTIVITY</p><h2>Recent transactions</h2></div>
+      {% if recent_transactions %}
+        <ul>{% for transaction in recent_transactions %}<li>{{ transaction }}</li>{% endfor %}</ul>
+      {% else %}
+        <p>No transactions are linked to this simulated account yet.</p>
+      {% endif %}
+    </section>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Customer management | BANKGUARD{% endblock %}
+{% block styles %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endblock %}
+{% block content %}
+<section class="admin-page">
+  <header class="admin-page-heading"><div><p class="eyebrow">CUSTOMER ADMINISTRATION</p><h1>Registered customers</h1><p>{{ total }} customer record(s) · passwords are never displayed.</p></div><a class="button button-secondary" href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a></header>
+  <form class="admin-search-form" method="get" action="{{ url_for('admin.admin_customers') }}">
+    <label for="customer-search">Search name, username or email</label>
+    <input id="customer-search" type="search" name="q" value="{{ search }}" maxlength="80" placeholder="Search customers">
+    <button class="button button-primary" type="submit">Search</button>
+    {% if search %}<a class="button button-secondary" href="{{ url_for('admin.admin_customers') }}">Clear</a>{% endif %}
+  </form>
+  <div class="admin-data-table-wrap">
+    <table class="admin-data-table">
+      <thead><tr><th>Customer</th><th>Contact</th><th>Registered</th><th>Bank accounts</th><th>Last transaction</th><th>Access</th><th></th></tr></thead>
+      <tbody>
+      {% for customer in customers %}
+      <tr>
+        <td><strong>{{ customer.full_name }}</strong><small>@{{ customer.username }} · ID {{ customer.user_id }}</small></td>
+        <td>{{ customer.email }}<small>{{ customer.phone }}</small></td>
+        <td>{{ customer.created_at.strftime("%d %b %Y") }}</td>
+        <td>{{ customer.bank_account_count }}</td>
+        <td>{{ customer.last_transaction_at.strftime("%d %b %Y, %H:%M") if customer.last_transaction_at else "No transactions" }}</td>
+        <td><span class="admin-access-status admin-access-status--{{ customer.account_status }}">{{ customer.account_status|title }}</span></td>
+        <td><a class="admin-table-link" href="{{ url_for('admin.admin_customer_detail', customer_id=customer.user_id) }}">View details</a></td>
+      </tr>
+      {% else %}<tr><td class="admin-empty-cell" colspan="7">No customers match this search.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <nav class="admin-pagination" aria-label="Customer result pages">
+    {% if page > 1 %}<a href="{{ url_for('admin.admin_customers', q=search, page=page-1) }}">← Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ [1, (total + page_size - 1) // page_size]|max }}</span>
+    {% if page * page_size < total %}<a href="{{ url_for('admin.admin_customers', q=search, page=page+1) }}">Next →</a>{% endif %}
+  </nav>
+</section>
+{% endblock %}

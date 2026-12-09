@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}BANKGUARD | Secure banking{% endblock %}
+{% block content %}
+<section class="welcome-card">
+  <div class="welcome-icon">
+    <svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 4 8v12c0 10.1 6.8 18.1 16 22 9.2-3.9 16-11.9 16-22V8L20 2Z" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="m13 21 4.5 4.5L27 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <p class="eyebrow">BANKING SECURITY, REIMAGINED</p>
+  <h1>Protecting Your Money.<br><span>Securing Your Future.</span></h1>
+  <p class="welcome-copy">Intelligent protection and peace of mind for every transaction.</p>
+  <div class="welcome-actions">
+    <a class="button button-primary" href="{{ url_for('auth.login') }}">Sign in to your account</a>
+    <a class="button button-secondary" href="{{ url_for('auth.register') }}">Create an account</a>
+  </div>
+</section>
+{% endblock %}

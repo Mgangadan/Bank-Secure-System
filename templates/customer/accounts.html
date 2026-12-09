@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}My Bank Accounts | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/accounts.css') }}">
+{% endblock %}
+{% block content %}
+<section class="accounts-page">
+  <div class="accounts-page-heading">
+    <div>
+      <p class="eyebrow">CUSTOMER ACCOUNTS</p>
+      <h1>My bank accounts</h1>
+      <p class="accounts-lead">Manage simulated account records saved to your BANKGUARD profile.</p>
+    </div>
+    <a class="button button-primary" href="{{ url_for('accounts.add_account') }}">＋ Add bank account</a>
+  </div>
+
+  <div class="prototype-notice" role="note">
+    <span aria-hidden="true">ⓘ</span>
+    <p><strong>Prototype only.</strong> These are simulated account details and balances. BANKGUARD is not connected to any bank; monitoring controls only save your preference and do not monitor or block real transactions. Never enter a PIN, password or OTP.</p>
+  </div>
+
+  {% if accounts %}
+    <div class="managed-account-grid">
+      {% for account in accounts %}
+        <article class="managed-account-card">
+          <div class="managed-card-heading">
+            <span class="bank-symbol" aria-hidden="true">{{ account.bank_name[:1]|upper }}</span>
+            <div class="managed-bank-copy"><h2>{{ account.bank_name }}</h2><p>{{ account.account_type }} account</p></div>
+            <span class="monitoring-badge {{ 'is-active' if account.monitoring_status == 'active' else 'is-inactive' }}">
+              <span aria-hidden="true"></span>{{ "Enabled (prototype)" if account.monitoring_status == "active" else "Disabled" }}
+            </span>
+          </div>
+          <p class="managed-account-number">•••• •••• {{ account.account_last4 }}</p>
+          <div class="managed-account-balance">
+            <span>SIMULATED BALANCE</span>
+            <strong>KSh {{ "{:,.2f}".format(account.balance) }}</strong>
+          </div>
+          <div class="managed-account-security">
+            <span>Security setting</span>
+            <strong>{{ "Prototype monitoring enabled" if account.monitoring_status == "active" else "Monitoring disabled" }}</strong>
+          </div>
+          {% if account.account_description %}
+            <p class="managed-account-description">{{ account.account_description }}</p>
+          {% endif %}
+          <div class="managed-account-actions">
+            <a class="button button-secondary" href="{{ url_for('accounts.view_account', account_id=account.account_id) }}">View details</a>
+            <a class="button button-secondary" href="{{ url_for('accounts.edit_account', account_id=account.account_id) }}">Edit</a>
+            <form method="post" action="{{ url_for('accounts.toggle_monitoring', account_id=account.account_id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="button button-outline" type="submit">{{ "Deactivate" if account.monitoring_status == "active" else "Activate" }} monitoring</button>
+            </form>
+            <form method="post" action="{{ url_for('accounts.delete_account', account_id=account.account_id) }}" data-confirm-delete>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="button button-danger" type="submit">Remove</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="accounts-empty-state">
+      <span class="empty-bank-symbol" aria-hidden="true">⌂</span>
+      <h2>No simulated accounts yet</h2>
+      <p>Add a simulated bank account to keep a private record of its type and balance.</p>
+      <a class="button button-primary" href="{{ url_for('accounts.add_account') }}">Add your first account</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/accounts.js') }}" defer></script>
+{% endblock %}

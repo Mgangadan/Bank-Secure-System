@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Fraud Detection Results | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/fraud-alerts.css') }}">
+{% endblock %}
+{% block content %}
+<section class="transaction-page">
+  <div class="transaction-page-heading">
+    <div><p class="eyebrow">SIMULATED TRANSACTION SCREENING</p><h1>Fraud detection results</h1><p>Rule-based checks highlight activity for review. An alert is not a finding of fraud.</p></div>
+  </div>
+  <div class="transaction-simulation-notice"><strong>Simulation and screening only.</strong> BANKGUARD is not connected to a bank, does not block transactions, and cannot confirm real-world authorization. Missing authorization evidence is a verification gap—not proof of fraud.</div>
+  <form class="transaction-filters fraud-alert-filters" method="get" action="{{ url_for('alerts.fraud_alerts') }}">
+    <label>Reference<input type="search" name="reference" maxlength="64" value="{{ filters.reference }}" placeholder="Search reference"></label>
+    <label>Risk level<select name="risk_level"><option value="">All risk levels</option>{% for value in ["high", "medium", "low"] %}<option value="{{ value }}" {{ "selected" if filters.risk_level == value else "" }}>{{ value|title }}</option>{% endfor %}</select></label>
+    <label>Investigation status<select name="status"><option value="">All statuses</option>{% for value in ["open", "new", "investigating", "awaiting_customer_information", "confirmed_suspicious", "not_fraud", "resolved"] %}<option value="{{ value }}" {{ "selected" if filters.investigation_status == value else "" }}>{{ value|replace("_", " ")|title }}</option>{% endfor %}</select></label>
+    <label>Detection category<select name="category"><option value="">All categories</option>{% for value in ["missing_authorization", "pending_authorization", "inconsistent_authorization", "duplicate_transaction_reference", "possible_repeated_deduction", "repeated_withdrawal_frequency", "unusual_transaction_frequency", "unusually_large_transaction", "unusual_customer_pattern", "undocumented_transaction_fee", "unexplained_small_deduction", "balance_reconciliation"] %}<option value="{{ value }}" {{ "selected" if filters.detection_category == value else "" }}>{{ value|replace("_", " ")|title }}</option>{% endfor %}</select></label>
+    <div class="transaction-filter-actions"><button class="button button-primary" type="submit">Apply filters</button><a class="button button-secondary" href="{{ url_for('alerts.fraud_alerts') }}">Clear</a></div>
+  </form>
+  <div class="transaction-table-wrap">
+    <table class="transaction-table fraud-alert-table">
+      <thead><tr><th>Transaction reference</th><th>Bank account</th><th>Amount</th><th>Detection category</th><th>Risk score</th><th>Risk level</th><th>Reason</th><th>Detected</th><th>Investigation status</th><th>Details</th></tr></thead>
+      <tbody>
+      {% for alert in alerts %}
+      <tr>
+        <td><a href="{{ url_for('alerts.alert_detail', alert_id=alert.alert_id) }}">{{ alert.transaction_ref }}</a></td>
+        <td>{{ alert.bank_name or "—" }}<small>•••• {{ alert.account_last4 or "----" }}</small></td>
+        <td>{{ alert.currency }} {{ "{:,.2f}".format(alert.amount) }}</td>
+        <td>{{ alert.detection_category|replace("_", " ")|title }}</td>
+        <td><span class="risk-score">{{ alert.risk_score }}/100</span></td>
+        <td><span class="risk-label risk-{{ alert.risk_level }}">{{ alert.risk_level|title }}</span></td>
+        <td class="fraud-reason">{{ alert.reason }}</td>
+        <td>{{ alert.created_at.strftime("%d %b %Y, %H:%M") }}</td>
+        <td><span class="investigation-label investigation-{{ alert.investigation_status }}">{{ alert.investigation_status|replace("_", " ")|title }}</span></td>
+        <td><a class="button button-secondary" href="{{ url_for('alerts.alert_detail', alert_id=alert.alert_id) }}">Open</a></td>
+      </tr>
+      {% else %}
+      <tr><td class="transaction-empty" colspan="10"><strong>No matching detection results</strong><span>There are no alerts matching these filters.</span></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

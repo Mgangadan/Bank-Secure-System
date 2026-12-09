@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Protective action review | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/security-centre.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+{% endblock %}
+{% block content %}
+<section class="security-page">
+  <header class="security-heading">
+    <div><p class="eyebrow">ADMINISTRATOR REVIEW</p><h1>Protective action requests</h1><p>Review customer requests and record a reasoned status decision.</p></div>
+    <a class="button button-secondary" href="{{ url_for('admin.admin_dashboard') }}">Administrator dashboard</a>
+  </header>
+  <div class="security-prototype-notice"><strong>Simulation only:</strong> Approving temporary protection pauses new BANKGUARD simulated transactions for the selected account. It does not contact a bank or affect real funds.</div>
+  <form class="transaction-filters authorization-filters" method="get" action="{{ url_for('admin.admin_protective_actions') }}">
+    <label>Status
+      <select name="status">
+        <option value="">All statuses</option>
+        {% for status in statuses %}<option value="{{ status }}" {{ "selected" if selected_status == status else "" }}>{{ status }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="transaction-filter-actions"><button class="button button-primary" type="submit">Filter requests</button><a class="button button-secondary" href="{{ url_for('admin.admin_protective_actions') }}">Clear</a></div>
+  </form>
+
+  {% if actions %}
+  <div class="security-action-grid">
+    {% for action in actions %}
+    <article class="security-action-card">
+      <span class="security-action-number">#{{ action.action_id }}</span>
+      <h3>{{ action.action_type|replace("_", " ")|title }}</h3>
+      <p><strong>{{ action.full_name }}</strong> · {{ action.email }}</p>
+      <dl class="transaction-detail-list">
+        <div><dt>Account</dt><dd>{{ action.bank_name }} · •••• {{ action.account_last4 }}</dd></div>
+        <div><dt>Submitted</dt><dd>{{ action.created_at.strftime("%d %b %Y, %H:%M") }}</dd></div>
+        {% if action.transaction_reference %}<div><dt>Transaction</dt><dd>{{ action.transaction_reference }}</dd></div>{% endif %}
+        {% if action.alert_id %}<div><dt>Linked fraud alert</dt><dd><a href="{{ url_for('admin.admin_fraud_alerts') }}">Alert #{{ action.alert_id }}</a></dd></div>{% endif %}
+        <div><dt>Current status</dt><dd>{{ action.status }}</dd></div>
+        <div class="transaction-detail-wide"><dt>Customer reason</dt><dd>{{ action.reason }}</dd></div>
+        {% if action.administrator_response %}<div class="transaction-detail-wide"><dt>Previous administrator response</dt><dd>{{ action.administrator_response }}</dd></div>{% endif %}
+      </dl>
+      {% if transitions[action.action_id] %}
+      <form method="post" action="{{ url_for('admin.update_protective_action', action_id=action.action_id) }}" class="security-action-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Set status
+          <select name="status" required>
+            {% for status in transitions[action.action_id] %}<option value="{{ status }}">{{ status }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Administrator explanation
+          <textarea name="administrator_response" minlength="5" maxlength="500" required placeholder="Explain the review decision"></textarea>
+        </label>
+        <button class="button button-primary" type="submit">Save decision</button>
+      </form>
+      {% else %}
+      <p class="security-review-note">This request is {{ action.status|lower }}; no further status changes are available.</p>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="security-empty">No protective action requests match this filter.</div>
+  {% endif %}
+</section>
+{% endblock %}

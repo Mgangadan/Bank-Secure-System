@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+{% block title %}Customer dashboard | BANKGUARD{% endblock %}
+{% block body_class %}dashboard-body{% endblock %}
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+{% block content %}
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="icon-bank" viewBox="0 0 24 24"><path d="m3 9 9-6 9 6M5 10v9m4-9v9m6-9v9m4-9v9M3 21h18M2 10h20"/></symbol>
+  <symbol id="icon-transfer" viewBox="0 0 24 24"><path d="M4 7h15l-3-3m4 13H5l3 3"/></symbol>
+  <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/></symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.6.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.2 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8H16l.3 1.8a8 8 0 0 1 1.6.9l1.6-.7 1.4 2.4-1.4 1.2a7 7 0 0 1-.1 1.8Z"/></symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="icon-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
+
+<div class="dashboard-shell">
+  <aside class="dashboard-sidebar" id="dashboard-sidebar">
+    <a class="dashboard-brand" href="{{ url_for('dashboard.customer_dashboard') }}">
+      <span class="dashboard-brand-mark"><svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 4 8v12c0 10.1 6.8 18.1 16 22 9.2-3.9 16-11.9 16-22V8L20 2Z" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="m13 21 4.5 4.5L27 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="dashboard-brand-name">BANK<span>GUARD</span><small>ACCOUNT PROTECTION</small></span>
+    </a>
+    <p class="sidebar-label">WORKSPACE</p>
+    <nav class="sidebar-nav" aria-label="Customer navigation">
+      <a class="nav-item active" aria-current="page" href="{{ url_for('dashboard.customer_dashboard') }}"><svg><use href="#icon-grid"/></svg><span>Dashboard</span></a>
+      <a class="nav-item" href="{{ url_for('accounts.accounts') }}"><svg><use href="#icon-bank"/></svg><span>My Bank Accounts</span></a>
+      <a class="nav-item" href="{{ url_for('transactions.transactions') }}"><svg><use href="#icon-transfer"/></svg><span>Transaction History</span></a>
+      <a class="nav-item" href="{{ url_for('authorization.authorization_history') }}"><svg><use href="#icon-lock"/></svg><span>Transaction Authorization</span></a>
+      <a class="nav-item" href="{{ url_for('alerts.fraud_alerts') }}"><svg><use href="#icon-shield"/></svg><span>Fraud Alerts</span>{% if dashboard.summary.unresolved_alerts %}<span class="nav-count">{{ dashboard.summary.unresolved_alerts }}</span>{% endif %}</a>
+      <a class="nav-item" href="{{ url_for('security.security') }}"><svg><use href="#icon-lock"/></svg><span>Security Centre</span></a>
+      <a class="nav-item" href="{{ url_for('reports.reports') }}"><svg><use href="#icon-chart"/></svg><span>Reports</span></a>
+    </nav>
+    <p class="sidebar-label sidebar-label-account">ACCOUNT</p>
+    <nav class="sidebar-nav" aria-label="Account navigation">
+      <a class="nav-item" href="{{ url_for('profile.profile') }}"><svg><use href="#icon-user"/></svg><span>My Profile</span></a>
+      <a class="nav-item" href="{{ url_for('profile.settings') }}"><svg><use href="#icon-settings"/></svg><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-security">
+      <div class="sidebar-security-icon"><svg><use href="#icon-shield"/></svg></div>
+      <strong>Your security matters</strong>
+      <p>BANKGUARD displays records stored in your account. No live bank connection is configured.</p>
+      <a href="{{ url_for('security.security') }}">Security settings <svg><use href="#icon-arrow"/></svg></a>
+    </div>
+    <div class="sidebar-version">BANKGUARD <span>SECURE CUSTOMER PORTAL</span></div>
+  </aside>
+
+  <div class="dashboard-main">
+    <header class="dashboard-topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="dashboard-sidebar"><svg><use href="#icon-menu"/></svg></button>
+      <div class="topbar-search">
+        <svg><use href="#icon-search"/></svg>
+        <input id="dashboard-search" type="search" placeholder="Search transactions..." aria-label="Search recent transactions">
+        <kbd>Ctrl K</kbd>
+      </div>
+      <div class="topbar-actions">
+        <details class="notification-menu">
+          <summary class="icon-button" aria-label="Notifications, {{ dashboard.unread_notifications }} unread">
+            <svg><use href="#icon-bell"/></svg>
+            {% if dashboard.unread_notifications %}<span class="notification-count">{{ dashboard.unread_notifications }}</span>{% endif %}
+          </summary>
+          <div class="notification-popover">
+            <div class="popover-heading"><strong>Notifications</strong><span>{{ dashboard.unread_notifications }} unread</span></div>
+            {% for notification in dashboard.notifications %}
+              <article class="notification-item {% if notification.read_at %}notification-read{% endif %}">
+                <span class="notification-dot notification-{{ notification.notification_type }}"></span>
+                <div>
+                  <strong>{{ notification.title }}</strong><p>{{ notification.message }}</p>
+                  <time>{{ notification.created_at.strftime("%d %b, %H:%M") }}</time>
+                  {% if notification.source_alert_id %}<a href="{{ url_for('alerts.alert_detail', alert_id=notification.source_alert_id) }}">Review alert</a>{% endif %}
+                  {% if not notification.read_at %}
+                  <form method="post" action="{{ url_for('notifications.mark_notification_read', notification_id=notification.notification_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="notification-read-button" type="submit">Mark as read</button>
+                  </form>
+                  {% endif %}
+                </div>
+              </article>
+            {% else %}
+              <p class="popover-empty">No notifications yet. Account updates will appear here.</p>
+            {% endfor %}
+            <div class="popover-actions">
+              <a href="{{ url_for('notifications.notifications') }}">View all notifications</a>
+              {% if dashboard.unread_notifications %}
+              <form method="post" action="{{ url_for('notifications.mark_notifications_read_all') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Mark all as read</button>
+              </form>
+              {% endif %}
+            </div>
+          </div>
+        </details>
+        <span class="topbar-divider"></span>
+        <details class="profile-menu">
+          <summary class="profile-trigger">
+            <span class="avatar">{{ dashboard.customer.initials or "BG" }}</span>
+            <span class="profile-trigger-copy"><strong>{{ dashboard.customer.full_name }}</strong><small>Customer account</small></span>
+            <span class="profile-chevron">⌄</span>
+          </summary>
+          <div class="profile-popover">
+            <a href="{{ url_for('profile.profile') }}">My profile</a>
+            <a href="{{ url_for('profile.settings') }}">Settings</a>
+            <form method="post" action="{{ url_for('auth.logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit">Sign out</button>
+            </form>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <div class="dashboard-content">
+      <div class="welcome-row">
+        <div>
+          <div class="welcome-eyebrow"><span class="live-dot"></span> CUSTOMER SECURITY OVERVIEW</div>
+          <h1>Welcome back, {{ dashboard.customer.full_name.split()[0] }}<span class="welcome-period">.</span></h1>
+          <p>Here’s your account activity and security overview. Your data stays private to your account.</p>
+        </div>
+        <div class="welcome-meta">
+          <div class="welcome-date">{{ today.strftime("%A, %d %B %Y") }}</div>
+          <div class="monitoring-pill"><span class="status-dot status-dot-warning"></span> {{ dashboard.summary.monitoring_status }} · no live bank connection</div>
+        </div>
+      </div>
+
+      <div class="integration-notice" role="note">
+        <svg><use href="#icon-lock"/></svg>
+        <p><strong>Records-only mode.</strong> BANKGUARD is not connected to a bank and cannot monitor or block live transactions. This dashboard shows only records saved in your BANKGUARD account.</p>
+        <a href="{{ url_for('security.security') }}">Learn more</a>
+      </div>
+
+      <section class="summary-grid" aria-label="Financial summary">
+        <article class="summary-card">
+          <div class="summary-card-top"><span class="summary-icon icon-blue"><svg><use href="#icon-bank"/></svg></span><span class="summary-kicker">ACCOUNTS</span></div>
+          <div class="summary-value">{{ dashboard.summary.total_accounts }}</div>
+          <div class="summary-label">Bank accounts</div>
+          <p class="summary-foot">Simulated records in BANKGUARD</p>
+        </article>
+        <article class="summary-card">
+          <div class="summary-card-top"><span class="summary-icon icon-blue"><svg><use href="#icon-shield"/></svg></span><span class="summary-kicker">MONITORING</span></div>
+          <div class="summary-value">{{ dashboard.summary.total_monitored_accounts }}</div>
+          <div class="summary-label">Monitoring enabled</div>
+          <p class="summary-foot">Prototype preference only</p>
+        </article>
+        <article class="summary-card">
+          <div class="summary-card-top"><span class="summary-icon icon-gold"><span>KSh</span></span><span class="summary-kicker">RECORDED KES BALANCE</span></div>
+          <div class="summary-value summary-money">KSh {{ "{:,.2f}".format(dashboard.summary.total_balance) }}</div>
+          <div class="summary-label">Total account balance</div>
+          <p class="summary-foot">KES accounts only; no FX conversion</p>
+        </article>
+        <article class="summary-card">
+          <div class="summary-card-top"><span class="summary-icon icon-blue"><svg><use href="#icon-transfer"/></svg></span><span class="summary-kicker">ACTIVITY</span></div>
+          <div class="summary-value">{{ dashboard.summary.total_transactions }}</div>
+          <div class="summary-label">Total transactions</div>
+          <p class="summary-foot">Transactions recorded in BANKGUARD</p>
+        </article>
+        <article class="summary-card">
+          <div class="summary-card-top"><span class="summary-icon icon-blue"><span>+</span></span><span class="summary-kicker">DEPOSITS</span></div>
+          <div class="summary-value summary-money">KSh {{ "{:,.2f}".format(dashboard.summary.total_deposits) }}</div>
+          <div class="summary-label">Total deposits</div>
+          <p class="summary-foot">Successful simulated deposits</p>
+        </article>
+        <article class="summary-card">
+          <div class="summary-card-top"><span class="summary-icon icon-gold"><span>−</span></span><span class="summary-kicker">WITHDRAWALS</span></div>
+          <div class="summary-value summary-money">KSh {{ "{:,.2f}".format(dashboard.summary.total_withdrawals) }}</div>
+          <div class="summary-label">Total withdrawals</div>
+          <p class="summary-foot">Successful simulated withdrawals</p>
+        </article>
+        <article class="summary-card summary-card-risk">
+          <div class="summary-card-top"><span class="summary-icon icon-red"><svg><use href="#icon-shield"/></svg></span><span class="summary-kicker">NEEDS ATTENTION</span></div>
+          <div class="summary-value">{{ dashboard.summary.suspicious_transactions }}</div>
+          <div class="summary-label">Suspicious transactions</div>
+          <p class="summary-foot">Flagged records linked to your accounts</p>
+        </article>
+        <article class="summary-card">
+          <div class="summary-card-top"><span class="summary-icon icon-gold"><svg><use href="#icon-bell"/></svg></span><span class="summary-kicker">NOTIFICATIONS</span></div>
+          <div class="summary-value">{{ dashboard.unread_notifications }}</div>
+          <div class="summary-label">Unread notifications</div>
+          <p class="summary-foot"><a href="{{ url_for('notifications.notifications') }}">Review your updates</a></p>
+        </article>
+      </section>
+
+      <section class="authorization-overview" aria-label="Transaction authorization overview">
+        <div class="authorization-overview-heading"><div><span class="section-eyebrow">AUTHORIZATION RECORDS</span><h2>Transaction authorization</h2><p>Simulated evidence only; not verified with a bank.</p></div><a class="panel-link" href="{{ url_for('authorization.authorization_history') }}">Review records <svg><use href="#icon-arrow"/></svg></a></div>
+        <div class="authorization-overview-grid">
+          <div><strong>{{ dashboard.summary.authorized_transactions }}</strong><span>Authorized</span></div>
+          <div><strong>{{ dashboard.summary.pending_authorizations }}</strong><span>Awaiting verification</span></div>
+          <div><strong>{{ dashboard.summary.investigation_transactions }}</strong><span>Flagged for investigation</span></div>
+        </div>
+        <p class="authorization-overview-note">A missing authorization record is a verification gap, not proof of fraud.</p>
+      </section>
+
+      <section class="fraud-risk-overview" aria-label="Fraud risk summary">
+        <div class="fraud-risk-heading"><div><span class="section-eyebrow">DETECTION SUMMARY</span><h2>{{ dashboard.summary.total_fraud_alerts }} fraud alerts</h2><p>{{ dashboard.summary.unresolved_alerts }} awaiting investigation</p></div><a class="panel-link" href="{{ url_for('alerts.fraud_alerts') }}">View all alerts <svg><use href="#icon-arrow"/></svg></a></div>
+        <div class="fraud-risk-grid">
+          <div class="fraud-risk-high"><strong>{{ dashboard.summary.high_risk_alerts }}</strong><span>High risk</span></div>
+          <div class="fraud-risk-medium"><strong>{{ dashboard.summary.medium_risk_alerts }}</strong><span>Medium risk</span></div>
+          <div class="fraud-risk-low"><strong>{{ dashboard.summary.low_risk_alerts }}</strong><span>Low risk</span></div>
+        </div>
+      </section>
+
+      <div class="dashboard-columns">
+        <section class="panel activity-panel">
+          <div class="panel-heading">
+            <div><span class="section-eyebrow">MONEY MOVEMENT</span><h2>Transaction activity</h2><p>Recorded KES deposits, withdrawals and transfers</p></div>
+            <div class="period-switch" role="group" aria-label="Activity period">
+              <button type="button" class="period-button is-active" data-period="weekly" aria-pressed="true">7 days</button>
+              <button type="button" class="period-button" data-period="monthly" aria-pressed="false">30 days</button>
+            </div>
+          </div>
+          <div class="chart-legend"><span><i class="legend-dot legend-deposit"></i>Deposits</span><span><i class="legend-dot legend-withdrawal"></i>Withdrawals</span><span><i class="legend-dot legend-transfer"></i>Transfers</span></div>
+          <div class="chart-wrap" id="activity-chart-wrap" data-activity-url="{{ url_for('dashboard.dashboard_activity') }}">
+            <canvas id="activity-chart" aria-label="Transaction activity chart" role="img"></canvas>
+            <div class="chart-empty" id="activity-empty" hidden>No transaction activity recorded for this period.</div>
+            <div class="chart-error" id="activity-error" hidden>Activity chart is unavailable right now.</div>
+          </div>
+        </section>
+
+        <section class="panel security-panel">
+          <div class="panel-heading panel-heading-compact"><div><span class="section-eyebrow">ACCOUNT PROTECTION</span><h2>Security status</h2></div><span class="security-shield"><svg><use href="#icon-shield"/></svg></span></div>
+          <div class="security-status-row"><span class="security-status-icon"><svg><use href="#icon-lock"/></svg></span><div><strong>Account access protected</strong><small>Sign-in and session controls are active</small></div><span class="secure-check">✓</span></div>
+          <div class="security-detail"><span>Transaction monitoring</span><strong class="status-text-muted">Not connected to a bank</strong></div>
+          <div class="security-detail"><span>Last login activity</span><strong class="status-text-muted">Not tracked yet</strong></div>
+          <div class="security-detail"><span>Unresolved fraud alerts</span><strong class="{% if dashboard.summary.unresolved_alerts %}text-risk{% else %}text-good{% endif %}">{{ dashboard.summary.unresolved_alerts }}</strong></div>
+          <a class="button button-outline button-block" href="{{ url_for('security.security') }}">Visit Security Centre <svg><use href="#icon-arrow"/></svg></a>
+        </section>
+      </div>
+
+      <section class="panel accounts-panel">
+        <div class="panel-heading">
+          <div><span class="section-eyebrow">YOUR LINKED RECORDS</span><h2>My bank accounts</h2><p>Account details saved in your BANKGUARD profile</p></div>
+          <a class="button button-primary" href="{{ url_for('accounts.add_account') }}"><svg><use href="#icon-plus"/></svg> Add bank account</a>
+        </div>
+        {% if dashboard.accounts %}
+          <div class="account-grid">
+            {% for account in dashboard.accounts %}
+              <article class="account-card">
+                <div class="account-card-top"><span class="account-bank-mark">{{ account.bank_name[:1]|upper }}</span><span class="account-record-badge"><i></i> {{ "Enabled (prototype)" if account.monitoring_status == "active" else "Disabled" }}</span></div>
+                <span class="account-bank-name">{{ account.bank_name }}</span>
+                <span class="account-number">•••• •••• •••• {{ account.account_last4 }}</span>
+                <div class="account-card-bottom"><div><small>ACCOUNT TYPE</small><strong>{{ account.account_type }}</strong></div><div class="account-balance"><small>SIMULATED BALANCE</small><strong>{{ account.currency }} {{ "{:,.2f}".format(account.available_balance) }}</strong></div></div>
+                <a class="panel-link" href="{{ url_for('accounts.view_account', account_id=account.account_id) }}">View account details <svg><use href="#icon-arrow"/></svg></a>
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+        <div class="empty-state empty-accounts"><span class="empty-icon"><svg><use href="#icon-bank"/></svg></span><div><strong>No bank accounts added</strong><p>Add a simulated account record to see its saved balance. BANKGUARD is not connected to banks.</p></div><a href="{{ url_for('accounts.add_account') }}">Add account <svg><use href="#icon-arrow"/></svg></a></div>
+        {% endif %}
+      </section>
+
+      <div class="dashboard-columns lower-columns">
+        <section class="panel transactions-panel">
+          <div class="panel-heading">
+            <div><span class="section-eyebrow">LATEST ACTIVITY</span><h2>Recent transactions</h2><p>Your latest saved account activity</p></div>
+            <a class="panel-link" href="{{ url_for('transactions.transactions') }}">View all <svg><use href="#icon-arrow"/></svg></a>
+          </div>
+          <div class="table-toolbar">
+            <label class="table-search"><svg><use href="#icon-search"/></svg><input id="transaction-search" type="search" placeholder="Search reference or bank..." aria-label="Search transactions"></label>
+            <select id="transaction-status-filter" aria-label="Filter by transaction status"><option value="">All statuses</option><option value="successful">Successful</option><option value="pending">Pending</option><option value="failed">Failed</option></select>
+          </div>
+          <div class="table-scroll">
+            <table class="transactions-table">
+              <thead><tr><th>TRANSACTION</th><th>TYPE</th><th>AMOUNT</th><th>DATE</th><th>STATUS</th><th>SECURITY</th></tr></thead>
+              <tbody id="transactions-body">
+              {% for transaction in dashboard.transactions %}
+                <tr data-transaction-row data-search="{{ (transaction.reference ~ ' ' ~ transaction.bank_name ~ ' ' ~ transaction.transaction_type)|lower }}" data-status="{{ transaction.status }}">
+                  <td><a class="reference-main" href="{{ url_for('transactions.view_transaction', transaction_id=transaction.transaction_id) }}">{{ transaction.reference }}</a><span class="reference-bank">{{ transaction.bank_name }}</span></td>
+                  <td><span class="transaction-type"><i class="type-mark type-{{ transaction.transaction_type }}">{{ "+" if transaction.transaction_type == "deposit" else "↗" }}</i>{{ transaction.transaction_type|replace("_", " ")|title }}</span></td>
+                  <td class="amount-cell">{{ "KSh" if transaction.currency == "KES" else transaction.currency }} {{ "{:,.2f}".format(transaction.amount) }}</td>
+                  <td class="date-cell">{{ transaction.transaction_date.strftime("%d %b %Y") }}</td>
+                  <td><span class="status-badge status-{{ transaction.status }}">{{ transaction.status|title }}</span></td>
+                  <td><span class="security-badge security-{{ transaction.security_status }}">{{ transaction.security_status|replace("_", " ")|title }}</span></td>
+                </tr>
+              {% else %}
+                <tr class="empty-table-row"><td colspan="6"><div class="table-empty"><span class="empty-icon"><svg><use href="#icon-transfer"/></svg></span><strong>No transactions recorded</strong><p>Transactions saved to your BANKGUARD accounts will appear here.</p></div></td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+            <p class="no-search-results" id="no-search-results" hidden>No transactions match your search.</p>
+          </div>
+        </section>
+
+        <section class="panel alerts-panel">
+          <div class="panel-heading">
+            <div><span class="section-eyebrow">FRAUD DETECTION</span><h2>Recent detected activities</h2><p>Automated rules flagged these saved records for review</p></div>
+            <a class="panel-link" href="{{ url_for('alerts.fraud_alerts') }}">View all <svg><use href="#icon-arrow"/></svg></a>
+          </div>
+          <div class="alert-list">
+            {% for alert in dashboard.alerts %}
+              <article class="alert-item alert-risk-{{ alert.risk_level }}">
+                <span class="alert-indicator"><svg><use href="#icon-shield"/></svg></span>
+                <div class="alert-copy"><div class="alert-title-row"><strong>{{ alert.risk_level|title }} risk · {{ alert.risk_score }}/100</strong><span class="investigation-badge investigation-{{ alert.investigation_status }}">{{ alert.investigation_status|replace("_", " ")|title }}</span></div><p>{{ alert.detection_category|replace("_", " ")|title }}: {{ alert.reason }}</p><div class="alert-meta"><span>{{ alert.transaction_ref }}</span><span>{{ alert.currency }} {{ "{:,.2f}".format(alert.amount) }}</span></div><time>{{ alert.created_at.strftime("%d %b %Y, %H:%M") }}</time><a class="panel-link" href="{{ url_for('alerts.alert_detail', alert_id=alert.alert_id) }}">Open alert details</a></div>
+              </article>
+            {% else %}
+              <div class="alert-empty"><span class="alert-empty-icon"><svg><use href="#icon-shield"/></svg></span><strong>No security alerts</strong><p>There are no fraud alerts recorded for your account.</p></div>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+
+      <section class="dashboard-notice"><span class="notice-lock"><svg><use href="#icon-lock"/></svg></span><p><strong>Keep your account secure.</strong> BANKGUARD will never ask for your banking password, PIN or one-time passcode. Report suspicious activity through your bank’s official channels.</p><span class="notice-gold">BANKGUARD SECURITY</span></section>
+      <footer class="dashboard-footer"><span>© {{ today.year }} BANKGUARD</span><span>Designed to protect. Built for your peace of mind.</span><a href="{{ url_for('security.security') }}">Security &amp; privacy</a></footer>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

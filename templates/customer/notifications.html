@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Notifications | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/transactions.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/notifications.css') }}">
+{% endblock %}
+{% block content %}
+<section class="transaction-page notification-page">
+  <div class="transaction-page-heading">
+    <div><p class="eyebrow">CUSTOMER UPDATES</p><h1>Notifications</h1><p>{{ unread_count }} unread notification(s)</p></div>
+    {% if unread_count %}
+    <form method="post" action="{{ url_for('notifications.mark_notifications_read_all') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button button-secondary" type="submit">Mark all as read</button>
+    </form>
+    {% endif %}
+  </div>
+  <div class="transaction-simulation-notice"><strong>In-app notifications only.</strong> BANKGUARD does not send email or SMS alerts.</div>
+  <div class="notification-list">
+    {% for notification in notifications %}
+    <article class="notification-card {% if not notification.read_at %}is-unread{% endif %}">
+      <span class="notification-dot notification-{{ notification.notification_type }}"></span>
+      <div class="notification-card-copy">
+        <div class="notification-card-heading"><h2>{{ notification.title }}</h2><span>{{ "Unread" if not notification.read_at else "Read" }}</span></div>
+        <p>{{ notification.message }}</p>
+        <time>{{ notification.created_at.strftime("%d %B %Y, %H:%M:%S") }}</time>
+        <div class="notification-card-actions">
+          {% if notification.source_alert_id %}
+          <a href="{{ url_for('alerts.alert_detail', alert_id=notification.source_alert_id) }}">Review alert</a>
+          {% endif %}
+          {% if not notification.read_at %}
+          <form method="post" action="{{ url_for('notifications.mark_notification_read', notification_id=notification.notification_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Mark as read</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+    {% else %}
+    <div class="transaction-empty notification-empty"><strong>No notifications yet</strong><span>In-app security updates will appear here.</span></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

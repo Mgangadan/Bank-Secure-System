@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ data.report_title }} | BANKGUARD{% endblock %}
+{% block styles %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">{% endblock %}
+{% block content %}
+<section class="admin-page admin-print-page">
+  <div class="admin-print-actions"><button class="button button-primary" type="button" onclick="window.print()">Print / Save as PDF</button><a class="button button-secondary" href="{{ url_for('admin.admin_reports', report=data.report_type, start_date=data.start_date.isoformat(), end_date=data.end_date.isoformat()) }}">Back to report</a></div>
+  <header class="admin-page-heading"><div><p class="eyebrow">BANKGUARD · INTERNAL SIMULATION RECORDS</p><h1>{{ data.report_title }}</h1><p>Reporting period {{ data.start_date.strftime("%d %b %Y") }} – {{ data.end_date.strftime("%d %b %Y") }}</p></div><div class="reports-print-brand">BANKGUARD<br><small>NO LIVE BANK CONNECTION</small></div></header>
+  <p class="admin-report-meta">Generated {{ data.generated_at.strftime("%d %b %Y, %H:%M") }} · {{ data.rows|length }} result(s)</p>
+  <div class="admin-data-table-wrap"><table class="admin-data-table admin-report-table">{% if data.rows %}<thead><tr>{% for key in data.rows[0].keys() %}<th>{{ key|replace("_", " ")|title }}</th>{% endfor %}</tr></thead><tbody>{% for row in data.rows %}<tr>{% for key, value in row.items() %}<td>{{ value if value is not none else "—" }}</td>{% endfor %}</tr>{% endfor %}</tbody>{% else %}<tbody><tr><td class="admin-empty-cell">No records were found for this report period.</td></tr></tbody>{% endif %}</table></div>
+  <p class="reports-print-disclaimer">This document contains BANKGUARD prototype records only and is not a statement from a financial institution.</p>
+</section>
+{% endblock %}

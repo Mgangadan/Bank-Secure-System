@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+{% block title %}Security Centre | BANKGUARD{% endblock %}
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/security-centre.css') }}">
+{% endblock %}
+{% block content %}
+<section class="security-page">
+  <header class="security-heading">
+    <div>
+      <p class="eyebrow">CUSTOMER SECURITY</p>
+      <h1>Security Centre</h1>
+      <p>Review BANKGUARD account activity and request help with simulated records.</p>
+    </div>
+    <a class="button button-secondary" href="{{ url_for('alerts.fraud_alerts') }}">View fraud alerts</a>
+  </header>
+
+  <div class="security-prototype-notice" role="note">
+    <strong>Prototype notice:</strong> Requests are recorded for BANKGUARD administrator review.
+    BANKGUARD has no live bank connection and cannot freeze a real account, reverse a payment,
+    or stop a real withdrawal. Protection approved here only pauses new transactions in the
+    BANKGUARD simulation. For real suspected fraud, contact your bank using its verified channels.
+    Never share your PIN, password, or OTP.
+  </div>
+
+  <section class="security-summary" aria-label="Security overview">
+    <article><span>Monitored accounts</span><strong>{{ summary.account_count }}</strong></article>
+    <article class="{{ 'is-urgent' if summary.incident_count else 'is-secure' }}"><span>Open incidents</span><strong>{{ summary.incident_count }}</strong></article>
+    <article><span>Requests awaiting review</span><strong>{{ summary.pending_action_count }}</strong></article>
+    <article><span>Simulation protections active</span><strong>{{ summary.active_protection_count }}</strong></article>
+  </section>
+
+  <section class="security-section">
+    <div class="security-section-heading">
+      <div><p class="eyebrow">ACCOUNT STATUS</p><h2>Your accounts</h2></div>
+      <a href="{{ url_for('accounts.accounts') }}">Manage accounts</a>
+    </div>
+    {% if accounts %}
+    <div class="security-account-grid">
+      {% for account in accounts %}
+      <article class="security-account-card">
+        <div class="security-account-title">
+          <span class="security-bank-mark">{{ account.bank_name[:1]|upper }}</span>
+          <div><strong>{{ account.bank_name }}</strong><small>{{ account.account_type }} · •••• {{ account.account_last4 }}</small></div>
+        </div>
+        {% set status_class = 'secure' if account.security_status == 'Secure' else 'urgent' if account.security_status == 'Suspicious Activity Detected' else 'review' %}
+        <span class="security-status security-status--{{ status_class }}"><i></i>{{ account.security_status }}</span>
+        <p>Monitoring preference: {{ "Enabled (prototype)" if account.monitoring_status == "active" else "Disabled" }}</p>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="security-empty">No simulated bank accounts are connected yet. <a href="{{ url_for('accounts.add_account') }}">Add an account</a> to review its security status.</div>
+    {% endif %}
+  </section>
+
+  <section class="security-section">
+    <div class="security-section-heading">
+      <div><p class="eyebrow">NEEDS ATTENTION</p><h2>Recent security incidents</h2></div>
+      <a href="{{ url_for('alerts.fraud_alerts') }}">All fraud alerts</a>
+    </div>
+    {% if incidents %}
+    <div class="security-incident-list">
+      {% for incident in incidents %}
+      <article class="security-incident">
+        <span class="security-incident-icon" aria-hidden="true">!</span>
+        <div class="security-incident-copy">
+          <strong>{{ incident.transaction_ref }} · {{ incident.risk_level|title }} risk</strong>
+          <p>{{ incident.reason }}</p>
+          <small>{{ incident.bank_name or "Account activity" }}{% if incident.account_last4 %} · •••• {{ incident.account_last4 }}{% endif %} · {{ incident.created_at.strftime("%d %b %Y, %H:%M") }}</small>
+        </div>
+        <span class="security-status security-status--urgent">{{ incident.investigation_status|title }}</span>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="security-empty security-empty--secure">No open security incidents were found in your BANKGUARD records.</div>
+    {% endif %}
+  </section>
+
+  <section class="security-section">
+    <div class="security-section-heading">
+      <div><p class="eyebrow">PROTECTIVE ACTIONS</p><h2>Request support</h2></div>
+      <span class="security-review-note">Requests start as <strong>Requested</strong> and wait for administrator review.</span>
+    </div>
+    <div class="security-action-grid">
+      <article class="security-action-card">
+        <span class="security-action-number">01</span>
+        <h3>Request temporary protection</h3>
+        <p>Ask an administrator to pause new transactions on this BANKGUARD simulated account.</p>
+        {% if accounts %}
+        <form method="post" action="{{ url_for('security.request_protective_action') }}" class="security-action-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action_type" value="temporary_protection">
+          <label>Simulated account
+            <select name="account_id" required>
+              <option value="">Select an account</option>
+              {% for account in accounts %}<option value="{{ account.account_id }}">{{ account.bank_name }} · •••• {{ account.account_last4 }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Reason
+            <textarea name="reason" minlength="10" maxlength="500" required placeholder="Tell us why you are requesting temporary protection"></textarea>
+          </label>
+          <label class="security-confirm"><input type="checkbox" name="confirmation" value="confirmed" required> I understand this request only affects BANKGUARD simulated transactions.</label>
+          <button class="button button-primary" type="submit">Request Protection</button>
+        </form>
+        {% else %}<p class="security-empty">Add a simulated account before requesting protection.</p>{% endif %}
+      </article>
+
+      <article class="security-action-card">
+        <span class="security-action-number">02</span>
+        <h3>Report unauthorized transaction</h3>
+        <p>Report a simulated transaction you do not recognize and link its fraud alert when available.</p>
+        {% if transactions %}
+        <form method="post" action="{{ url_for('security.request_protective_action') }}" class="security-action-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action_type" value="unauthorized_transaction">
+          <label>Transaction
+            <select name="transaction_id" required>
+              <option value="">Select a transaction</option>
+              {% for transaction in transactions %}<option value="{{ transaction.transaction_id }}">{{ transaction.transaction_reference }} · {{ transaction.bank_name }} •••• {{ transaction.account_last4 }} · {{ transaction.transaction_type|title }} {{ transaction.currency }} {{ "{:,.2f}".format(transaction.amount) }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Related fraud alert <span>(optional)</span>
+            <select name="alert_id">
+              <option value="">No specific alert</option>
+              {% for alert in alerts %}<option value="{{ alert.alert_id }}">{{ alert.transaction_ref }} · {{ alert.risk_level|title }} risk</option>{% endfor %}
+            </select>
+          </label>
+          <label>Why don't you recognize this transaction?
+            <textarea name="reason" minlength="10" maxlength="500" required placeholder="Explain what looks unfamiliar"></textarea>
+          </label>
+          <button class="button button-primary" type="submit">Report Unauthorized Transaction</button>
+        </form>
+        {% else %}<p class="security-empty">No eligible simulated transactions are available to report.</p>{% endif %}
+      </article>
+
+      <article class="security-action-card">
+        <span class="security-action-number">03</span>
+        <h3>Request account security review</h3>
+        <p>Ask for a review of suspicious deductions, withdrawals, duplicate entries, or other activity.</p>
+        {% if accounts %}
+        <form method="post" action="{{ url_for('security.request_protective_action') }}" class="security-action-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action_type" value="security_review">
+          <label>Simulated account
+            <select name="account_id" required>
+              <option value="">Select an account</option>
+              {% for account in accounts %}<option value="{{ account.account_id }}">{{ account.bank_name }} · •••• {{ account.account_last4 }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>What should be reviewed?
+            <textarea name="reason" minlength="10" maxlength="500" required placeholder="Describe the suspicious activity"></textarea>
+          </label>
+          <button class="button button-primary" type="submit">Request Security Review</button>
+        </form>
+        {% else %}<p class="security-empty">Add a simulated account before requesting a review.</p>{% endif %}
+      </article>
+
+      <article class="security-action-card">
+        <span class="security-action-number">04</span>
+        <h3>Request transaction investigation</h3>
+        <p>Ask an administrator to verify a particular transaction recorded in BANKGUARD.</p>
+        {% if transactions %}
+        <form method="post" action="{{ url_for('security.request_protective_action') }}" class="security-action-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action_type" value="transaction_investigation">
+          <label>Transaction
+            <select name="transaction_id" required>
+              <option value="">Select a transaction</option>
+              {% for transaction in transactions %}<option value="{{ transaction.transaction_id }}">{{ transaction.transaction_reference }} · {{ transaction.bank_name }} •••• {{ transaction.account_last4 }} · {{ transaction.transaction_type|title }} {{ transaction.currency }} {{ "{:,.2f}".format(transaction.amount) }}</option>{% endfor %}
+            </select>
+          </label>
+          <label>Reason
+            <textarea name="reason" minlength="10" maxlength="500" required placeholder="Explain why this transaction needs further verification"></textarea>
+          </label>
+          <button class="button button-primary" type="submit">Request Investigation</button>
+        </form>
+        {% else %}<p class="security-empty">No eligible simulated transactions are available to investigate.</p>{% endif %}
+      </article>
+    </div>
+  </section>
+
+  <section class="security-section">
+    <div class="security-section-heading">
+      <div><p class="eyebrow">REQUEST HISTORY</p><h2>Your protective actions</h2></div>
+      <span class="security-review-note">Only your own requests are shown.</span>
+    </div>
+    {% if actions %}
+    <div class="security-history-wrap">
+      <table class="security-history">
+        <thead><tr><th>Requested</th><th>Action</th><th>Account / transaction</th><th>Status</th><th>Administrator response</th></tr></thead>
+        <tbody>
+          {% for action in actions %}
+          <tr>
+            <td>{{ action.created_at.strftime("%d %b %Y, %H:%M") }}</td>
+            <td>{{ action.action_type|replace("_", " ")|title }}<small>{{ action.reason }}</small></td>
+            <td>{{ action.bank_name }} · •••• {{ action.account_last4 }}{% if action.transaction_reference %}<small>{{ action.transaction_reference }}</small>{% endif %}</td>
+            <td><span class="security-action-status security-action-status--{{ action.status|lower|replace(' ', '-') }}">{{ action.status }}</span></td>
+            <td>{{ action.administrator_response or "Awaiting administrator review" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="security-empty">You have not submitted a protective action yet.</div>
+    {% endif %}
+  </section>
+
+  <section class="security-guidance">
+    <div><p class="eyebrow">STAY SAFE</p><h2>Protect your information</h2></div>
+    <ul>
+      <li>Contact your bank directly through the phone number on your card or its official website if you suspect real unauthorized activity.</li>
+      <li>Never share your PIN, online banking password, or one-time passcode with anyone.</li>
+      <li>Use a unique password and promptly review bank notifications using the bank's official app or site.</li>
+      <li>BANKGUARD incidents and actions describe simulated records and are not confirmed bank findings.</li>
+    </ul>
+  </section>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Sign in | BANKGUARD{% endblock %}
+{% block content %}
+<section class="auth-layout login-layout">
+  <aside class="auth-aside">
+    <p class="eyebrow">BANKING WITH CONFIDENCE</p>
+    <h1>Your finances.<br><span>Under your watch.</span></h1>
+    <p>Sign in to keep track of your account and stay one step ahead with BANKGUARD protection.</p>
+    <div class="security-card">
+      <span class="security-icon" aria-hidden="true">✓</span>
+      <span><strong>Protected by design</strong><small>Secure access to your account</small></span>
+    </div>
+    <div class="aside-decoration" aria-hidden="true">BG</div>
+  </aside>
+  <div class="auth-panel login-panel">
+    <div class="panel-heading">
+      <p class="eyebrow">WELCOME BACK</p>
+      <h2>Sign in to BANKGUARD</h2>
+      <p>Enter your credentials to access your account.</p>
+    </div>
+    <form method="post" action="{{ url_for('auth.login') }}" class="auth-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label for="identifier">Username or email address</label>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">♙</span>
+          <input id="identifier" name="identifier" type="text" autocomplete="username" maxlength="254" placeholder="Enter your username or email" value="{{ request.form.get('identifier', '') }}" required autofocus>
+        </div>
+      </div>
+      <div class="field">
+        <div class="label-row">
+          <label for="password">Password</label>
+          <a class="text-link small-link" href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+        </div>
+        <div class="input-wrap">
+          <span class="input-icon" aria-hidden="true">⌑</span>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Enter your password" required>
+          <button class="password-toggle" type="button" data-toggle-password="password" aria-label="Show password">Show</button>
+        </div>
+      </div>
+      <label class="check-line remember-line">
+        <input type="checkbox" name="remember_me">
+        <span class="check-box" aria-hidden="true"></span>
+        <span>Remember me on this device</span>
+      </label>
+      <button class="button button-primary button-full login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      <p class="form-foot">New to BANKGUARD? <a class="text-link" href="{{ url_for('auth.register') }}">Create an account</a></p>
+      <p class="form-foot"><a class="text-link" href="{{ url_for('admin.admin_login') }}">Administrator sign in</a></p>
+    </form>
+    <div class="privacy-note"><span aria-hidden="true">⌑</span> Your information is encrypted and protected.</div>
+  </div>
+</section>
+{% endblock %}
